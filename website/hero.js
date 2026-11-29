@@ -54,6 +54,7 @@ const HERO = (() => {
     <div class="hx-cstage">
       <div class="hx-vp" id="hx-vp" tabindex="0" aria-roledescription="kiub data">
         <div class="hx-pivot" id="hx-pivot">
+          ${[0, 1, 2, 3, 4, 5].map(i => `<i class="hx-core hx-f${i}" aria-hidden="true"></i>`).join('')}
           ${face('hx-grid', 0, `<div class="hx-fh"><span class="hx-k" style="color:#a3a3a3" id="hx-c0k"></span><span class="hx-b" style="background:#e31837;color:#fff" id="hx-c0b"></span></div>
             <div style="margin:auto 0 0;padding-top:4px"><div class="hx-v" style="font-size:38px" id="hx-c0v">…</div>
             <div style="margin-top:10px;display:flex;align-items:center;gap:8px"><span class="hx-b" style="background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#34d399;font-size:11px" id="hx-c0g"></span><span style="font-size:10.5px;color:#a3a3a3;font-weight:500" id="hx-c0u"></span></div>
@@ -235,8 +236,37 @@ const HERO = (() => {
   }
 
   // called by the page after every render
+  // maps: give each map box the map's own proportions, so the page never under-sizes it in a flex card
+  function fixMaps() { document.querySelectorAll('.pg:not([hidden]) .map svg[viewBox]').forEach(svg => { const v = svg.getAttribute('viewBox').split(/[\s,]+/).map(Number); if (v[2] > 0 && v[3] > 0) { const box = svg.parentElement, ar = `${v[2]} / ${v[3]}`; if (box.style.aspectRatio !== ar) box.style.aspectRatio = ar; } }); }
+  function navH() { const n = $i('nav'); if (n) document.documentElement.style.setProperty('--navh', Math.round(n.getBoundingClientRect().height) + 'px'); }
+  addEventListener('resize', navH);
+  // highlight the numbers that matter in findings and explanations: rises green, falls red, ringgit bold
+  const NUM = /([+−-]\d[\d.,]*\s?(?:%|mata %|mata peratus|mp|percentage points|pp)?)|(RM\s?[\d.,]+(?:\s?(?:bilion|trilion|juta|billion|trillion|million|sebulan|a month))?)|(\d+(?:\.\d+)?\s?(?:kali ganda|times))|(\b\d+(?:\.\d+)?%)/g;
+  const LOWER_IS_BETTER = /penganggur|unemploy|jurang|gap|inflasi|inflation/i;
+  function highlight() {
+    document.querySelectorAll('.pg:not([hidden]) .sq-find li, .pg:not([hidden]) .sq-mean, .pg:not([hidden]) .mean, .pg:not([hidden]) .yr-cap').forEach(box => {
+      const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && n.parentElement.closest('.hl-n, b, strong, a, button, select') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+      const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+      nodes.forEach(n => { const t = n.nodeValue; NUM.lastIndex = 0; if (!NUM.test(t)) return; NUM.lastIndex = 0;
+        const f = document.createDocumentFragment(); let last = 0, m;
+        while ((m = NUM.exec(t))) { if (m.index > last) f.appendChild(document.createTextNode(t.slice(last, m.index)));
+          const ctx = (n.parentElement.closest('li, p, div') || n.parentElement).textContent, inv = LOWER_IS_BETTER.test(ctx), fall = m[1] && /^[−-]/.test(m[1]);
+          const sp = document.createElement('span'); sp.className = 'hl-n' + (m[1] ? ((fall !== inv) ? ' dn' : ' up') : ''); sp.textContent = m[0]; f.appendChild(sp); last = m.index + m[0].length; }
+        if (last < t.length) f.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(f, n); });
+    });
+  }
+  // MPC logo colours on every headline: page titles end in MPC red; cards alternate red and black accents
+  function accents() {
+    document.querySelectorAll('.pg:not([hidden]) .ph-t').forEach(h => { if (h.querySelector('.acc')) return; const w = h.lastChild; if (!w || w.nodeType !== 3) return;
+      const t = w.nodeValue.replace(/\s+$/, ''), i = t.lastIndexOf(' '); if (i < 1) return;
+      const sp = document.createElement('span'); sp.className = 'acc'; sp.textContent = t.slice(i + 1); w.nodeValue = t.slice(0, i + 1); h.appendChild(sp); });
+    let k = 0;
+    document.querySelectorAll('.pg:not([hidden]) .card').forEach(c => { if (!c.querySelector(':scope > .card-h h2, :scope > .card-h h3, :scope > h2, :scope > h3') || c.offsetParent === null) return; c.dataset.acc = (k++ % 2) ? 'k' : 'r'; });
+  }
   function mount(page) {
-    setTimeout(reveal, 60);
+    setTimeout(accents, 20); setTimeout(accents, 900);
+    setTimeout(highlight, 30); setTimeout(highlight, 900);
+    navH(); setTimeout(reveal, 60); setTimeout(fixMaps, 0); setTimeout(fixMaps, 400);
     const host = $i('pg-home'); if (!host) return;
     let hx = $i('hx');
     if (page !== 'home') { if (hx) hx.hidden = true; return; }
