@@ -51,7 +51,7 @@ record "dosm-pipeline (python)" "$p" "$f" 0 $((SECONDS-t0)) "$rc" "$LOG/py.out"
 # Live site: public pages open to everyone, staff tools (Radar Data) behind the Microsoft login
 t0=$SECONDS; L="$LOG/live.out"; lp=0; lf=0
 chk() { if [ "$2" = "$3" ]; then echo "PASS $1 ($3)" >>"$L"; lp=$((lp+1)); else echo "FAIL $1 (dijangka $2, dapat $3)" >>"$L"; lf=$((lf+1)); fi; }
-code=$(curl -s -o "$LOG/live.html" -w '%{http_code} %{time_total}' -A 'Mozilla/5.0' -H 'Accept: text/html' "$LIVE/selamat-datang.html"); echo "masa muat halaman selamat datang: ${code#* }s" >>"$L"
+code=$(curl -s -o "$LOG/live.html" -w '%{http_code} %{time_total}' -A 'Mozilla/5.0' -H 'Accept: text/html' "$LIVE/selamat-datang"); echo "masa muat halaman selamat datang: ${code#* }s" >>"$L"
 chk "halaman selamat datang terbuka kepada umum" 200 "${code%% *}"
 chk "halaman selamat datang guna nama SPPE Intelligence" yes "$(grep -q 'SPPE' "$LOG/live.html" && echo yes || echo no)"
 chk "alamat utama terbuka kepada umum" 200 "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: text/html' "$LIVE/")"
