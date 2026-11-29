@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><script>/* the bare address opens the welcome page; every #page link still opens here */if(!location.hash&&(location.pathname==='/'||location.pathname==='/index.html')&&!/[?&]app=1\b/.test(location.search))location.replace('/selamat-datang.html'+location.search)</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>SPPE Intelligence</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -949,6 +949,7 @@ i.lv-new { background: #fef3f2; color: #b42318; } i.lv-pending { background: #ff
 @media (min-width: 561px) { .cov-d > summary { display: none; } }
 @media (max-width: 560px) { .xcard p { display: none; } .xcard { padding: 14px 16px; gap: 4px; } .card-h .ctl select { max-width: 150px; } }
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="brand.css">
 
 <div class="page">
   <header class="top">
@@ -4988,6 +4989,7 @@ const SITE = (() => {
     try { ({ home: homePage, gdp: gdpPage, wage: wagePage, lab: labPage, intg: intgPage, state: statePage, method: methodPage, cmp: comparePage, explore: k2Page('explore'), labx: makmalPage, build: k2Page('build'), sprof: sprofPage, radar: radarPage, sim: k2Page('sim'), saved: k2Page('saved') }[page] || (() => { }))(); }
     catch (err) { console.error('SITE render', err); const el = $('pg-' + page); if (el) el.innerHTML = `<div class="banner err">${esc(X('Halaman ini tidak dapat dipaparkan.', 'This page could not be displayed.'))}</div>`; }
     try { if (typeof SUKU !== 'undefined') SUKU.mount(page, $('pg-' + page)); } catch (err) { console.error('SUKU', err); }
+    try { if (typeof HERO !== 'undefined') HERO.mount(page); } catch (err) { console.error('HERO', err); }
     try { afterRender(); } catch (err) { console.error('afterRender', err); }
   }
   function go() { const before = page; readHash(); if (page !== before) { if (before === 'home') stopHome(); stopTopic(true); renderAll(); try { window.scrollTo(0, 0); } catch (e) { } } }
@@ -6369,4 +6371,5 @@ boot();
 <script src="profil.js"></script>
 <script src="radar.js"></script>
 <script src="suku.js"></script>
+<script src="hero.js"></script>
 </body></html>
