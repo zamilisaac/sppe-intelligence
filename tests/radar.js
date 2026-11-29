@@ -2,9 +2,20 @@
 // /api/radar with functions/api/radar.js (real DOSM + GitHub records), e.g. the local dev server on port 8822.
 // Run: node tests/radar.js   (RADAR_BASE=http://host:port to point elsewhere)
 const { chromium } = require('playwright'); const B = process.env.RADAR_BASE || 'http://127.0.0.1:8822';
+// The middleware injects window.SPPE_USER for logged-in MPC staff; the tests stand in for it (no real account).
+const STAFF = ctx => ctx.addInitScript(() => { window.SPPE_USER = { name: 'Ujian Staf', email: '' }; }).then(() => ctx);
 const ok = (n, c, x = '') => console.log((c ? 'PASS' : 'FAIL') + ' ' + n + (x !== '' ? '  (' + x + ')' : ''));
 (async () => {
-  const br = await chromium.launch(); const errs = []; const p = await (await br.newContext({ viewport: { width: 1440, height: 1000 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
+  const br = await chromium.launch(); const errs = []; // public visitor: Radar Data asks for a login, no bell, no API call
+  { const pub = await (await br.newContext({ viewport: { width: 1440, height: 1000 } })).newPage(); pub.on('pageerror', e => errs.push(e.message)); const calls = [];
+    pub.on('request', r => { if (r.url().includes('/api/radar')) calls.push(r.url()); });
+    await pub.goto(B + '/#radar-data'); await pub.waitForTimeout(2500);
+    ok('public: Radar Data page asks for a login', /Log masuk/.test(await pub.$eval('#pg-radar', e => e.innerText).catch(() => '')) && !!(await pub.$('#pg-radar a[href^="/auth/login"]')));
+    ok('public: no notification bell', !(await pub.$('#rd-bell')));
+    ok('public: the Radar API is not called', calls.length === 0, calls.length);
+    ok('public: header offers a login link', !!(await pub.$('#hello a[href^="/auth/login"]')));
+    await pub.context().close(); }
+  const p = await (await STAFF(await br.newContext({ viewport: { width: 1440, height: 1000 } }))).newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(B + '/#home'); await p.waitForTimeout(2500);
   const nav = await p.$$eval('#nav a .nl', l => l.map(a => a.textContent.trim()));
   ok('Radar Data is right of Kecerdasan in the main menu', nav.indexOf('Radar Data') === nav.indexOf('Kecerdasan Ekonomi Bersepadu') + 1, nav.join('|'));
@@ -26,7 +37,7 @@ const ok = (n, c, x = '') => console.log((c ? 'PASS' : 'FAIL') + ' ' + n + (x !=
   await p.click('.rd-bell-btn'); await p.waitForTimeout(200); ok('bell panel lists notifications', (await p.$$('#rd-bell a[data-rdn]')).length > 0);
   await p.click('#rd-bell [data-rdb="all"]').catch(() => { }); await p.waitForTimeout(200); ok('mark all read clears the badge', !(await p.$('.rd-badge')));
   await p.click('#lang-en'); await p.waitForTimeout(600); const t = await p.evaluate(() => document.querySelector('#pg-radar').innerText); ok('EN shows English only', !/Keluaran Data Akan|Notifikasi Data|Status Data Website/.test(t) && /Upcoming Data Releases/.test(t)); await p.click('#lang-bm');
-  const m = await (await br.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true })).newPage();
+  const m = await (await STAFF(await br.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true }))).newPage();
   await m.goto(B + '/radar-data'); await m.waitForTimeout(3000); ok('/radar-data path opens the page', (await m.evaluate(() => location.hash)) === '#radar-data');
   ok('mobile: Radar in the bottom menu, no sideways scroll', (await m.$$eval('#nav a', l => l.some(a => a.offsetParent && /Radar/.test(a.textContent)))) && !(await m.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
   ok('no page errors', !errs.length, errs.join(' | ')); await br.close();

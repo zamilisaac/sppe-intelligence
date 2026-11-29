@@ -1,8 +1,9 @@
-// SPPE Intelligence — Microsoft (MPC Outlook) login for Cloudflare Pages.
+// SPPE Intelligence — public site with a Microsoft (MPC Outlook) login for staff tools.
 //
-// Runs before every request. Anyone without a valid login cookie sees the
-// login page. Sign-in happens on Microsoft's own page (the site never sees
-// passwords). Only accounts in MPC's Microsoft directory are accepted.
+// Runs before every request. The public site (pages, DOSM data, reports) is open to everyone.
+// Staff tools (Radar Data and its API, internal drafts) need a valid MPC login cookie; without
+// one, visitors see the login page. Sign-in happens on Microsoft's own page (the site never
+// sees passwords). Only accounts in MPC's Microsoft directory are accepted.
 //
 // Settings (Cloudflare Pages → Settings → Variables and Secrets):
 //   AZURE_CLIENT_ID      Application (client) ID of the app registration
@@ -16,6 +17,9 @@ const MPC_TENANT_ID = "704bb254-aa81-4863-9455-39c9fbc01cac"; // mpc.gov.my (pub
 const SESSION_COOKIE = "sppe_session";
 const FLOW_COOKIE = "sppe_login";
 const PUBLIC_PATHS = new Set(["/assets/mpc-logo.png", "/favicon.ico"]);
+// Paths that need an MPC login. Everything else is public.
+const STAFF_PATHS = [/^\/api\/radar(\/|$)/, /^\/newsletter\.js$/];
+const isStaffPath = (p) => STAFF_PATHS.some((r) => r.test(p));
 
 export async function onRequest(context) {
   const { request, env, next } = context;
@@ -24,8 +28,10 @@ export async function onRequest(context) {
 
   if (PUBLIC_PATHS.has(url.pathname)) return next();
 
+  const staff = isStaffPath(url.pathname);
   if (!cfg.ok) {
-    return page(setupPage(cfg.missing), 503);
+    // Login is not configured: the public site still works, staff tools stay closed.
+    return staff ? page(setupPage(cfg.missing), 503) : next();
   }
 
   switch (url.pathname) {
@@ -38,12 +44,18 @@ export async function onRequest(context) {
   }
 
   const user = await readSigned(getCookie(request, SESSION_COOKIE), cfg.sessionSecret);
-  if (!user) {
+  if (staff && !user) {
     const wantsHtml = (request.headers.get("Accept") || "").includes("text/html");
     if (request.method === "GET" && wantsHtml) {
       return page(loginPage(url.pathname + url.search), 401);
     }
     return new Response("Login required", { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
+  if (!user) {
+    const res = await next();
+    const headers = new Headers(res.headers);
+    headers.set("Cache-Control", "no-cache");
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
   }
 
   context.data.user = user; // read by functions/api/radar.js

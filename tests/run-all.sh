@@ -37,7 +37,7 @@ run_node() { # suite file
   [ "$rc" -eq 0 ] && [ "$f2" -gt 0 ] && rc=1
   record "$n" "$p" "$f2" "$k" $((SECONDS-t0)) "$rc" "$LOG/$n.out"
 }
-for f in tests/engine-lab.js tests/k2-e2e.js tests/mega-menu.js tests/profil.js tests/radar.js tests/suku.js; do [ -f "$f" ] && run_node "$f"; done
+for f in tests/engine-lab.js tests/k2-e2e.js tests/mega-menu.js tests/profil.js tests/radar.js tests/suku.js tests/welcome.js tests/middleware.mjs; do [ -f "$f" ] && run_node "$f"; done
 
 # Agent company configuration (BRIEF, roster, agent files, prompts)
 t0=$SECONDS; python3 scripts/check_agents.py >"$LOG/agents.out" 2>&1; rc=$?
@@ -48,17 +48,18 @@ t0=$SECONDS; timeout 600 python3 scripts/test_dosm_pipeline.py -v >"$LOG/py.out"
 p=$(grep -cE '\.\.\. ok$' "$LOG/py.out"); f=$(grep -cE '\.\.\. (FAIL|ERROR)$' "$LOG/py.out")
 record "dosm-pipeline (python)" "$p" "$f" 0 $((SECONDS-t0)) "$rc" "$LOG/py.out"
 
-# Live site: must answer, and every page must sit behind the Microsoft login
+# Live site: public pages open to everyone, staff tools (Radar Data) behind the Microsoft login
 t0=$SECONDS; L="$LOG/live.out"; lp=0; lf=0
 chk() { if [ "$2" = "$3" ]; then echo "PASS $1 ($3)" >>"$L"; lp=$((lp+1)); else echo "FAIL $1 (dijangka $2, dapat $3)" >>"$L"; lf=$((lf+1)); fi; }
-code=$(curl -s -o "$LOG/live.html" -w '%{http_code} %{time_total}' -A 'Mozilla/5.0' -H 'Accept: text/html' "$LIVE/"); echo "masa muat halaman log masuk: ${code#* }s" >>"$L"
-chk "halaman utama dikunci log masuk" 401 "${code%% *}"
-chk "halaman log masuk dipaparkan" yes "$(grep -q 'Log masuk' "$LOG/live.html" && echo yes || echo no)"
-chk "data tidak terdedah tanpa log masuk" 401 "$(curl -s -o /dev/null -w '%{http_code}' "$LIVE/data/data-manifest.json")"
+code=$(curl -s -o "$LOG/live.html" -w '%{http_code} %{time_total}' -A 'Mozilla/5.0' -H 'Accept: text/html' "$LIVE/selamat-datang.html"); echo "masa muat halaman selamat datang: ${code#* }s" >>"$L"
+chk "halaman selamat datang terbuka kepada umum" 200 "${code%% *}"
+chk "halaman selamat datang guna nama SPPE Intelligence" yes "$(grep -q 'SPPE' "$LOG/live.html" && echo yes || echo no)"
+chk "alamat utama terbuka kepada umum" 200 "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: text/html' "$LIVE/")"
+chk "data DOSM terbuka kepada umum" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$LIVE/data/data-manifest.json")"
 chk "API Radar tidak terdedah tanpa log masuk" 401 "$(curl -s -o /dev/null -w '%{http_code}' "$LIVE/api/radar")"
 chk "aset awam (logo) boleh dimuat" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$LIVE/assets/mpc-logo.png")"
 chk "butang log masuk ke Microsoft" 302 "$(curl -s -o /dev/null -w '%{http_code}' "$LIVE/auth/login")"
-record "laman live (pintu log masuk)" "$lp" "$lf" 0 $((SECONDS-t0)) "$lf" "$L"
+record "laman live (awam + log masuk staf)" "$lp" "$lf" 0 $((SECONDS-t0)) "$lf" "$L"
 
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null); BR=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
 {

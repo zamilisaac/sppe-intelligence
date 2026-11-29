@@ -6,6 +6,7 @@
    (radar-log branch), GitHub issues / pull requests / workflow runs, and the data manifest.
    ===================================================================== */
 const RADAR = (() => {
+  const STAFF = () => !!(window.SPPE_USER && window.SPPE_USER.name); // Radar Data is for logged-in MPC staff only
   const L = () => S.lang === 'en';
   const X = (bm, en) => L() ? en : bm;
   const RK = 'sppe-radar-read', CK = 'sppe-radar-cache';
@@ -27,6 +28,7 @@ const RADAR = (() => {
   const LVL = { new: '●', pending: '◔', ok: '✓', error: '!', info: 'i', test: 'T' };
 
   async function load(force) {
+    if (!STAFF()) return null;
     const c = get(CK);
     if (!force && c && Date.now() - c.t < 3e5) { st.data = c.d; return st.data; }
     st.loading = true;
@@ -40,6 +42,7 @@ const RADAR = (() => {
 
   /* ---------------- notification bell (header) ---------------- */
   function bell() {
+    if (!STAFF()) { const old = document.getElementById('rd-bell'); if (old) old.remove(); return; }
     let b = document.getElementById('rd-bell');
     const host = document.querySelector('.top-right');
     if (!host) return;
@@ -62,7 +65,14 @@ const RADAR = (() => {
   let root = null, wired = false;
   function scrollFocus() { if (!st.focus || !root) return; setTimeout(() => { const el = root.querySelector(`[data-nid="${CSS.escape(st.focus)}"]`); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('rd-flash'); } }, 60); }
   async function mount(el) {
-    root = el; render(el);
+    root = el;
+    if (!STAFF()) {
+      el.innerHTML = `<article class="card rd-login"><div class="card-h"><div><h2>${esc(X('Radar Data untuk staf MPC', 'Radar Data is for MPC staff'))}</h2>
+        <p class="sub">${esc(X('Jadual keluaran DOSM, status kemas kini data dan kelulusan hanya untuk staf MPC. Log masuk dengan akaun Outlook MPC untuk meneruskan.', 'The DOSM release calendar, data update status and approvals are for MPC staff only. Log in with your MPC Outlook account to continue.'))}</p></div></div>
+        <p><a class="btn" href="/auth/login?r=${encodeURIComponent('/#radar-data')}">${esc(X('Log masuk', 'Log in'))}</a></p></article>`;
+      return;
+    }
+    render(el);
     if (!wired) { wired = true; document.addEventListener('click', e => { if (root && root.isConnected && root.contains(e.target)) onClick(e); }); }
     await load(false); render(el); scrollFocus();
   }

@@ -73,6 +73,6 @@ bash tests/run-all.sh
 
 Arahan ini menjalankan semua suite Playwright, ujian saluran DOSM dan semakan laman live, kemudian menulis ringkasan ke `ops/qa/run-latest.md`.
 
-- **Laman live:** dikunci log masuk Microsoft. Ujian hanya memastikan semua halaman dan data memang terkunci, dan halaman log masuk dipaparkan.
+- **Laman live:** halaman awam, data DOSM, Makmal Data dan laporan terbuka kepada umum. Radar Data dan APInya (serta fail dalaman seperti draf surat berita) memerlukan log masuk Microsoft MPC. Ujian memastikan halaman awam terbuka dan Radar Data kekal terkunci.
 - **Ujian penuh:** dijalankan pada salinan kod `main`.
 - **Kegagalan yang diterima:** disenaraikan dalam `tests/known-failures.txt`, dan hanya boleh diubah melalui PR.
