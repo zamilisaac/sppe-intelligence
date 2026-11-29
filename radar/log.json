@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "about": "Radar Data monitoring log written by scripts/radar_record.py (do not edit by hand).",
- "updated": "2026-11-29T02:24:09Z",
+ "updated": "2026-11-29T10:06:48Z",
  "lastCheck": {
   "at": "2026-11-29T02:24:09Z",
   "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/46215589882",
@@ -513,6 +513,19 @@
    "bm": "Semakan DOSM selesai: 0 data baharu, 0 gagal dicapai.",
    "en": "DOSM check finished: 0 new, 0 unreachable.",
    "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/46215589882"
+  },
+  {
+   "id": "d10624e4a7cb",
+   "at": "2026-11-29T10:06:48Z",
+   "type": "deployed",
+   "level": "ok",
+   "bm": "Penerbitan Cloudflare berjaya untuk c1cb8e4. Data laman dikemas kini.",
+   "en": "Cloudflare deployment succeeded for c1cb8e4. Site data updated.",
+   "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/46250634511",
+   "sha": "c1cb8e44e4e80d1a64ef9487187adde4bc5def82",
+   "url": "https://dash.cloudflare.com/?to=/4d012edaf65c76b52ac8d5ce8fe4395c/pages/view/sppeintelligence/b74ca1e3-9fa4-420f-aa1d-43a9afed22ff",
+   "detail": "Cloudflare Pages: success",
+   "ref": "main"
   }
  ]
 }
