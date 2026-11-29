@@ -23,7 +23,7 @@ const HERO = (() => {
       k2: y => `Peta produktiviti ${y}`, mb: '14 negeri', a2: 'Atas paras nasional', c2: 'Bawah paras nasional', m2: 'Peta produktiviti buruh 14 negeri',
       k3: y => `Gaji penengah ${y}`, l3: 'Penengah bulanan nasional', nat: 'Nasional', f3: 'Survei Gaji & Upah DOSM',
       k4: d => `Pasaran buruh · ${d}`, b4: u => `Pengangguran ${u}`, l4: 'Penduduk bekerja', mil: 'Juta', s4: (s, u, d) => `Pengangguran terendah: ${s} (${u}, ${d})`, q4: 'Penyertaan', f4: 'Kadar penyertaan tenaga buruh',
-      k5: 'Radar Data MPC', f5: d => `Kemas kini: ${d}`, cube: 'Metrik utama Malaysia' },
+      k5: 'Radar Data MPC', f5: d => `Kemas kini: ${d}`, cube: 'Metrik utama Malaysia', latest: d => `Data terkini · ${d}`, fastT: 'Tumbuh terpantas', bestT: y => `Produktiviti tertinggi ${y}`, tickerL: 'Angka utama terkini' },
     en: { eyebrow: 'Official DOSM data · State analytics', h1: 'Data That Moves', words: ['Productivity', 'States', 'the Economy', 'the Future'],
       lead: 'Productivity, GDP, wages and the labour market for 14 states, straight from official Department of Statistics Malaysia data and updated as soon as new data is published.',
       b1: 'Explore the Data', b2: 'See the Overview', src: 'Official source: Department of Statistics Malaysia (DOSM)', upd: 'Updated', hint: 'Drag the cube or click a tab to explore the headline figures',
@@ -33,23 +33,24 @@ const HERO = (() => {
       k2: y => `Productivity map ${y}`, mb: '14 states', a2: 'Above national', c2: 'Below national', m2: 'Labour productivity map of 14 states',
       k3: y => `Median wage ${y}`, l3: 'National monthly median', nat: 'National', f3: 'DOSM Salaries & Wages Survey',
       k4: d => `Labour market · ${d}`, b4: u => `Unemployment ${u}`, l4: 'Employed persons', mil: 'Million', s4: (s, u, d) => `Lowest unemployment: ${s} (${u}, ${d})`, q4: 'Participation', f4: 'Labour force participation rate',
-      k5: 'MPC Data Radar', f5: d => `Updated: ${d}`, cube: 'Malaysia headline figures' }
+      k5: 'MPC Data Radar', f5: d => `Updated: ${d}`, cube: 'Malaysia headline figures', latest: d => `Latest data · ${d}`, fastT: 'Fastest growth', bestT: y => `Highest productivity ${y}`, tickerL: 'Latest headline figures' }
   };
 
   // ---------------------------------------------------------------- markup (built once)
   const face = (cls, i, inner) => `<div class="hx-face ${cls} hx-f${i}" data-face-idx="${i}"><div class="hx-canvas">${inner}</div><div class="hx-light"></div><div class="hx-spec"></div></div>`;
   const MARKUP = () => `
+  <div class="hx-bg" aria-hidden="true"><i class="hx-orb a"></i><i class="hx-orb b"></i><i class="hx-orb c"></i><span class="hx-gridbg"></span><span class="hx-spot"></span></div>
   <div class="hx-copy">
-    <div class="hx-eyebrow"><i></i><span id="hx-eyebrow"></span></div>
-    <h2 class="hx-h"><span id="hx-h1"></span><br><span class="hx-tw"><span class="hx-w" id="hx-tw"></span><span class="hx-caret" aria-hidden="true"></span></span></h2>
-    <p class="hx-lead" id="hx-lead"></p>
-    <div class="hx-btns">
+    <div class="hx-eyebrow hx-r" style="--d:0"><span class="hx-pill"><i></i><span id="hx-eyebrow"></span></span><span class="hx-chip"><span class="hx-dot"></span><span id="hx-latest"></span></span></div>
+    <h2 class="hx-h hx-r" style="--d:1"><span id="hx-h1"></span><br><span class="hx-tw"><span class="hx-w" id="hx-tw"></span><span class="hx-caret" aria-hidden="true"></span></span></h2>
+    <p class="hx-lead hx-r" style="--d:2" id="hx-lead"></p>
+    <div class="hx-btns hx-r" style="--d:3">
       <a class="hx-btn dark" href="#productivity"><span id="hx-b1"></span> <span id="hx-by"></span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       <button type="button" class="hx-btn light" id="hx-more"><span class="hx-play" aria-hidden="true">▼</span><span id="hx-b2"></span></button>
     </div>
-    <div class="hx-src"><b><span class="hx-chk" aria-hidden="true">✓</span><span id="hx-src"></span></b><span id="hx-upd"></span></div>
+    <div class="hx-src hx-r" style="--d:4"><b><span class="hx-chk" aria-hidden="true">✓</span><span id="hx-src"></span></b><span id="hx-upd"></span></div>
   </div>
-  <div class="hx-stage">
+  <div class="hx-stage hx-r hx-rs" style="--d:1">
     <div class="hx-cstage">
       <div class="hx-vp" id="hx-vp" tabindex="0" aria-roledescription="kiub data">
         <div class="hx-pivot" id="hx-pivot">
@@ -92,7 +93,8 @@ const HERO = (() => {
     </div>
     <div class="hx-tabs" role="tablist" aria-label="Metrik">${[0, 1, 2, 3, 4, 5].map(i => `<button type="button" role="tab" aria-selected="${i === 0}" data-hx="${i}"></button>`).join('')}</div>
     <div class="hx-hint" id="hx-hint"></div>
-  </div>`;
+  </div>
+  <div class="hx-ticker hx-r" style="--d:5" id="hx-ticker"><div class="hx-track" id="hx-track"></div></div>`;
 
   // ---------------------------------------------------------------- data
   let D = null;
@@ -116,7 +118,11 @@ const HERO = (() => {
   }
 
   // ---------------------------------------------------------------- text
-  let drawnLang = null;
+  let drawnLang = null, counted = false;
+  function countUp(id, to, fmt) {
+    const el = $i(id); if (!el || RM()) return; const t0 = performance.now(), ms = 1500;
+    (function f(now) { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(2, -10 * k); el.innerHTML = fmt(k >= 1 ? to : to * e); if (k < 1) requestAnimationFrame(f); })(t0);
+  }
   function text() {
     const t = T[L()], d = data(); if (!d) return false;
     const set = (id, v, html) => { const e = $i(id); if (e) e[html ? 'innerHTML' : 'textContent'] = v; };
@@ -150,6 +156,16 @@ const HERO = (() => {
     set('hx-c4s', t.s4(d.uLow[0], nf(d.uLow[1], 1) + '%', qq(d.qDate))); set('hx-c4p', nf(d.pr, 1) + '%'); set('hx-c4q', t.q4); set('hx-c4f', t.f4);
     $i('hx-c4d').setAttribute('stroke-dasharray', (245.04 * d.pr / 100).toFixed(1) + ' 245.04');
     set('hx-c5k', t.k5); set('hx-c5f', t.f5(ud));
+    set('hx-latest', t.latest(mo(d.mDate)));
+    const best = d.states.slice().sort((a, b) => b.v - a.v)[0];
+    const items = [[t.k0(d.Y), 'RM' + nf(d.lp), pc(d.lpG)], [t.k1(d.NY), 'RM' + nf(d.gdp / 1e6, 2) + ' ' + t.tri.toLowerCase(), pc(d.gdpG)], [t.k3(d.WY), 'RM' + nf(d.w), pc(d.wG)],
+      [t.l4 + ' · ' + mo(d.mDate), nf(d.emp / 1000, 2) + ' ' + t.mil.toLowerCase(), ''], [t.b4('').trim() + ' · ' + mo(d.mDate), nf(d.ur, 1) + '%', ''], [t.q4 + ' · ' + mo(d.mDate), nf(d.pr, 1) + '%', ''],
+      [t.fastT, d.fast.n, pc(d.fast.g)], [t.bestT(d.Y), best.n + ' · RM' + nf(best.v), ''], [d.top3.map(x => x[0]).join(', '), nf(d.top3.reduce((a, x) => a + x[1], 0), 1) + '% ' + t.of, '']];
+    const row = items.map(([k, v, g]) => `<span class="hx-ti"><span class="hx-tk">${k}</span><b>${v}</b>${g ? `<em class="${g[0] === '−' ? 'dn' : 'up'}">${g}</em>` : ''}</span>`).join('<span class="hx-sep" aria-hidden="true">◆</span>');
+    set('hx-track', `<div class="hx-run">${row}<span class="hx-sep" aria-hidden="true">◆</span></div><div class="hx-run" aria-hidden="true">${row}<span class="hx-sep">◆</span></div>`, 1);
+    $i('hx-ticker').setAttribute('aria-label', t.tickerL);
+    if (!counted) { counted = true; countUp('hx-c0v', d.lp, v => 'RM' + nf(v)); countUp('hx-c3v', d.w, v => 'RM' + nf(v)); countUp('hx-c1v', d.gdp / 1e6, v => 'RM' + nf(v, 2) + ` <span style="font-size:22px;font-weight:700;color:#525252">${t.tri}</span>`);
+      countUp('hx-c4v', d.emp / 1000, v => nf(v, 2) + `<span style="display:block;font-size:18px;font-weight:700;color:#ffd000;margin-top:2px">${t.mil}</span>`); }
     drawnLang = L(); typing(); return true;
   }
 
@@ -208,11 +224,19 @@ const HERO = (() => {
     vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
     vp.addEventListener('keydown', e => { const i = active < 0 ? 0 : active, nx = { ArrowRight: [1, 2, 3, 0, 1, 1], ArrowLeft: [3, 0, 1, 2, 3, 3], ArrowUp: [5, 5, 5, 5, 0, 0], ArrowDown: [4, 4, 4, 4, 0, 0] }[e.key]; if (nx) { e.preventDefault(); go(nx[i]); } });
     addEventListener('resize', size); size();
+    if (!RM()) {
+      hx.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = hx.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        hx.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); hx.style.setProperty('--my', (y * 100).toFixed(1) + '%'); hx.style.setProperty('--tx', ((x - 0.5) * 10).toFixed(2) + 'deg'); hx.style.setProperty('--ty', ((0.5 - y) * 8).toFixed(2) + 'deg'); });
+      hx.addEventListener('pointerleave', () => { hx.style.setProperty('--tx', '0deg'); hx.style.setProperty('--ty', '0deg'); });
+      hx.querySelectorAll('.hx-btn').forEach(btn => { btn.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = btn.getBoundingClientRect(); btn.style.transform = `translate(${((e.clientX - r.left) / r.width - 0.5) * 8}px, ${((e.clientY - r.top) / r.height - 0.5) * 6}px)`; });
+        btn.addEventListener('pointerleave', () => { btn.style.transform = ''; }); });
+    }
     return hx;
   }
 
   // called by the page after every render
   function mount(page) {
+    setTimeout(reveal, 60);
     const host = $i('pg-home'); if (!host) return;
     let hx = $i('hx');
     if (page !== 'home') { if (hx) hx.hidden = true; return; }
@@ -220,7 +244,16 @@ const HERO = (() => {
     if (!hx) hx = build(host);
     hx.hidden = false; size();
     if (drawnLang !== L()) text();
+    if (!hx.classList.contains('hx-in')) requestAnimationFrame(() => requestAnimationFrame(() => hx.classList.add('hx-in')));
     start();
   }
+  // gentle reveal of cards as they scroll into view, on every page
+  let io = null;
+  function reveal() {
+    if (RM() || !('IntersectionObserver' in window)) return;
+    io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('rv-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+    document.querySelectorAll('.pg:not([hidden]) .card:not([data-rv])').forEach((el, i) => { el.dataset.rv = '1'; const r = el.getBoundingClientRect(); if (r.top < innerHeight) return; el.classList.add('rv'); io.observe(el); });
+  }
+  addEventListener('scroll', () => document.documentElement.classList.toggle('is-scrolled', scrollY > 8), { passive: true });
   return { mount };
 })();
