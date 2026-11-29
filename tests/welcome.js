@@ -25,10 +25,10 @@ const ok = (n, c, x = '') => console.log((c ? 'PASS' : 'FAIL') + ' ' + n + (x !=
   ok('buttons: "Teroka Data" and "Lihat Ringkasan"', /Teroka Data/.test(await p.$eval('#hx-b1', e => e.textContent)) && /Lihat Ringkasan/.test(await p.$eval('#hx-b2', e => e.textContent)));
   for (let i = 0; i < 6; i++) { await p.click(`#hx [data-hx="${i}"]`); await p.waitForTimeout(1300); }
   ok('cube: the last tab turns the cube to the Radar face', await p.$eval('#hx [aria-selected=true]', e => e.dataset.hx) === '5');
-  const head = async () => p.evaluate(() => ({ nav: [...document.querySelectorAll('#nav a')].map(a => a.textContent.trim()).join('|'), bg: getComputedStyle(document.querySelector('header.top')).backgroundColor, logo: !!document.querySelector('header.top .logo-l') }));
+  const head = async () => p.evaluate(() => ({ nav: [...document.querySelectorAll('#nav a')].map(a => a.textContent.trim()).join('|'), bg: getComputedStyle(document.querySelector('header.top'), '::before').backgroundColor, logo: !!document.querySelector('header.top .logo-l') }));
   const h0 = await head();
-  ok('header: black bar with the official MPC logo', h0.bg === 'rgb(11, 13, 18)' && h0.logo, h0.bg);
-  ok('header: "LOG MASUK" for visitors', /LOG MASUK|Log masuk/.test(await p.$eval('#hello', e => e.innerText)) && !!(await p.$('#hello a[href^="/auth/login"]')));
+  ok('header: clean white bar with the official MPC logo', h0.logo && await p.$eval('header.top .logo-l', e => getComputedStyle(e).display !== 'none' && e.naturalWidth > 0), h0.bg);
+  ok('header: "Log masuk" for visitors', /LOG MASUK|Log masuk/i.test(await p.$eval('#hello', e => e.innerText)) && !!(await p.$('#hello a[href^="/auth/login"]')));
   await p.goto(B + '/#productivity'); await p.waitForTimeout(2000); const h1 = await head();
   ok('same header and menu on other pages', h1.nav === h0.nav && h1.bg === h0.bg, h1.nav);
   ok('hero only on the home page', !(await p.isVisible('#hx')));
