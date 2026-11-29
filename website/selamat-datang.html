@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DENYUT Produktiviti Negeri · MPC</title>
+<title>SPPE Intelligence · MPC</title>
 <meta name="description" content="Produktiviti, KDNK, gaji dan pasaran buruh bagi 14 negeri daripada data rasmi DOSM. Perbadanan Produktiviti Malaysia.">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,7 +119,7 @@ body.staff .drawer nav a .lk{display:none}
   <div class="top-in">
     <button class="ham" id="ham" aria-label="Buka menu" data-l-aria="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr" data-l="searchL">Cari</span><input type="search" data-l-ph="search" placeholder="Cari negeri atau topik..."></label>
-    <a class="brand" href="/selamat-datang.html" aria-label="MPC, DENYUT Produktiviti Negeri"><span class="mpc">MP<b>C</b></span><span class="bar"></span><span class="bname">DENYUT <span data-l="brandSub">PRODUKTIVITI NEGERI</span></span></a>
+    <a class="brand" href="/selamat-datang.html" aria-label="MPC, SPPE Intelligence"><span class="mpc">MP<b>C</b></span><span class="bar"></span><span class="bname">SPPE <span data-l="brandSub">INTELLIGENCE</span></span></a>
     <span class="sp"></span>
     <div class="right">
       <div class="lang" role="group" aria-label="Bahasa"><button id="bm" aria-pressed="true">BM</button><button id="en" aria-pressed="false">EN</button></div>
@@ -200,7 +200,7 @@ body.staff .drawer nav a .lk{display:none}
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
-  <div class="dh"><span class="brand"><span class="mpc">MP<b>C</b></span><span class="bar"></span><span class="bname">DENYUT</span></span><button id="close" aria-label="Tutup menu">×</button></div>
+  <div class="dh"><span class="brand"><span class="mpc">MP<b>C</b></span><span class="bar"></span><span class="bname">SPPE</span></span><button id="close" aria-label="Tutup menu">×</button></div>
   <nav>
     <a class="hl" href="/selamat-datang.html" data-l="n0">Utama</a>
     <a href="/#profil" data-l="d1">Profil 14 Negeri</a>
@@ -214,14 +214,14 @@ body.staff .drawer nav a .lk{display:none}
     <a href="/#makmal"><span data-l="dm">Makmal Produktiviti</span><span class="lk" data-l="lock">· log masuk</span></a>
     <a href="/#reports"><span data-l="dl">Laporan &amp; surat berita</span><span class="lk" data-l="lock">· log masuk</span></a>
   </nav>
-  <div class="df"><b>DENYUT Produktiviti Negeri</b><br>Perbadanan Produktiviti Malaysia (MPC)</div>
+  <div class="df"><b>SPPE Intelligence</b><br>Perbadanan Produktiviti Malaysia (MPC)</div>
 </aside>
 
 <script>
 (function () {
   // ------------------------------------------------ language
   const T = {
-    bm: { menu: 'Buka menu', searchL: 'Cari', search: 'Cari negeri atau topik...', brandSub: 'PRODUKTIVITI NEGERI', login: 'LOG MASUK STAF MPC', loginS: 'LOG MASUK', n0: 'Utama', n1: 'Profil Negeri', n2: 'Produktiviti Buruh', n3: 'KDNK & Struktur', n4: 'Gaji & Upah', n5: 'Pasaran Buruh', n6: 'Kecerdasan Ekonomi', n7: 'Metodologi',
+    bm: { menu: 'Buka menu', searchL: 'Cari', search: 'Cari negeri atau topik...', brandSub: 'INTELLIGENCE', login: 'LOG MASUK STAF MPC', loginS: 'LOG MASUK', n0: 'Utama', n1: 'Profil Negeri', n2: 'Produktiviti Buruh', n3: 'KDNK & Struktur', n4: 'Gaji & Upah', n5: 'Pasaran Buruh', n6: 'Kecerdasan Ekonomi', n7: 'Metodologi',
       eyebrow: 'Data rasmi DOSM · Analitik negeri', h1a: 'Data Yang Menggerakkan', lead: 'Produktiviti, KDNK, gaji dan pasaran buruh bagi 14 negeri, terus daripada data rasmi Jabatan Perangkaan Malaysia dan dikemas kini sebaik data baharu diterbitkan.',
       b1: 'Teroka Data', b2: 'Lihat Ringkasan', src: 'Sumber rasmi: Jabatan Perangkaan Malaysia (DOSM)', upd: 'Dikemas kini', t0: 'Produktiviti', t1: 'KDNK negara', t2: 'Gaji & upah', t3: 'Pasaran buruh', l0: 'Produktiviti buruh', l1: 'KDNK Malaysia', l2: 'Gaji penengah bulanan',
       t0s: 'Produktiviti', t1s: 'KDNK', t2s: 'Gaji', t3s: 'Buruh', hint: 'Seret kiub atau klik tab untuk meneroka metrik utama',
@@ -233,7 +233,7 @@ body.staff .drawer nav a .lk{display:none}
       words: ['Produktiviti', 'Negeri', 'Ekonomi', 'Masa Depan'], yoy: 'tahunan', perW: 'setiap pekerja', tri: 'trilion', mil: 'juta',
       fast: (s, g) => `<b>${s}</b> tumbuh terpantas (${g})`, top3: (s, p) => `${s} menyumbang <b>${p}</b>`, wage: (hi, hv, lo) => `Tertinggi: <b>${hi} (${hv})</b> · Terendah: ${lo}`,
       emp: 'Penduduk bekerja', lab: (u, p) => `Pengangguran <b>${u}</b> · Penyertaan tenaga buruh <b>${p}</b>`, months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'] },
-    en: { menu: 'Open menu', searchL: 'Search', search: 'Search a state or topic...', brandSub: 'STATE PRODUCTIVITY', login: 'MPC STAFF LOGIN', loginS: 'SIGN IN', n0: 'Home', n1: 'State Profiles', n2: 'Labour Productivity', n3: 'GDP & Structure', n4: 'Wages & Pay', n5: 'Labour Market', n6: 'Economic Intelligence', n7: 'Methodology',
+    en: { menu: 'Open menu', searchL: 'Search', search: 'Search a state or topic...', brandSub: 'INTELLIGENCE', login: 'MPC STAFF LOGIN', loginS: 'SIGN IN', n0: 'Home', n1: 'State Profiles', n2: 'Labour Productivity', n3: 'GDP & Structure', n4: 'Wages & Pay', n5: 'Labour Market', n6: 'Economic Intelligence', n7: 'Methodology',
       eyebrow: 'Official DOSM data · State analytics', h1a: 'Data That Moves', lead: 'Productivity, GDP, wages and the labour market for 14 states, straight from official Department of Statistics Malaysia data and updated as soon as new data is published.',
       b1: 'Explore the Data', b2: 'See the Summary', src: 'Official source: Department of Statistics Malaysia (DOSM)', upd: 'Updated', t0: 'Productivity', t1: 'National GDP', t2: 'Wages & pay', t3: 'Labour market', l0: 'Labour productivity', l1: 'Malaysia GDP', l2: 'Median monthly wage',
       t0s: 'Productivity', t1s: 'GDP', t2s: 'Wages', t3s: 'Labour', hint: 'Drag the cube or click a tab to explore the headline figures',
