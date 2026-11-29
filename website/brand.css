@@ -204,3 +204,30 @@ h1, h2 { letter-spacing: -0.02em; }
   header.top .logo-l { height: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .hx-beam, .hx-pulse, .hx-live, .hx-caret, .hx-orb, .hx-track, .hx-tw::after, .hx-dot::after, .hx-cstage::before { animation: none; } .hx-btn:hover { transform: none; } .hx-r, .rv { opacity: 1 !important; transform: none !important; filter: none !important; } }
+
+/* ---------- light only: the site never switches to the dark theme (phones in dark mode included) ---------- */
+html { color-scheme: light; }
+
+/* ---------- phone menu: five equal tabs, nothing hidden behind Radar ---------- */
+@media (max-width: 760px) {
+  .nav { gap: 0; padding: 0 4px; overflow: visible; }
+  .nav a, .nav-topic { flex: 1 1 auto; min-width: 0; text-align: center; padding: 13px 4px 12px; font-size: 12.5px; letter-spacing: -.01em; font-weight: 600; color: #5b5b63; margin: 0 !important; white-space: nowrap; }
+  .nav a::after { left: 22%; right: 22%; }
+  .nav a:last-child { align-self: stretch; border: 0; border-radius: 0; background: transparent; padding: 13px 4px 12px; gap: 5px; justify-content: center; font-weight: 600; color: #5b5b63; }
+  .nav a:last-child::before { width: 6px; height: 6px; flex: none; box-shadow: none; }
+  .nav a:last-child[aria-current="page"] { background: transparent; color: var(--ink); }
+  .nav a:last-child[aria-current="page"]::after { display: block; transform: scaleX(1); }
+  .nav-topic { border-radius: 0; color: #5b5b63; }
+  .nav-topic.on { background: transparent; color: var(--ink); box-shadow: inset 0 -2px 0 var(--brand-ink); }
+  /* drop-up sheets: white card, clear sections, clear current item */
+  .nav-sheet:not([hidden]) { left: 12px; right: 12px; background: #fff; border: 1px solid #e6e6ea; border-radius: 20px; padding: 10px; gap: 2px;
+    box-shadow: 0 24px 60px -18px rgba(11, 13, 18, .45), 0 0 0 100vmax rgba(11, 13, 18, .28); }
+  .nav-sheet p { margin: 8px 12px 6px; font-size: 11px; font-weight: 800; color: var(--brand-red); letter-spacing: .12em; }
+  .nav-sheet p:first-child { margin-top: 4px; }
+  .nav-sheet a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; color: #1d1d22; font-weight: 600; font-size: 15px; background: transparent; }
+  .nav-sheet a:active, .nav-sheet a:hover { background: #f3f3f5; }
+  .nav-sheet a[aria-current] { background: var(--brand-ink); color: #fff; }
+  .nav-sheet a svg { color: #8a8a92; flex: none; }
+  .nav-sheet a[aria-current] svg { color: var(--brand-yellow); }
+  .nav-sheet h3, .nav-sheet h4, .nav-sheet strong:first-child { color: var(--ink); }
+}
