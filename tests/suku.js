@@ -59,5 +59,12 @@ const ok = (n, c, x = '') => console.log((c ? 'PASS' : 'FAIL') + ' ' + n + (x !=
   await p.click('[data-k3chip^="clear"]'); await p.waitForTimeout(300);
   await p.fill('input[data-k3f="q"]', 'menganggur'); await p.waitForTimeout(800);
   ok('Makmal: plain-language words find calculations (searches the explanations too)', /pengangguran/i.test(await p.$eval('.lab-t', e => e.innerText).catch(() => '')));
+  // the labour table and state chart follow the tab chosen above them (bug report: table stayed the same)
+  await p.goto(B + '/#labour'); await p.waitForTimeout(1800); const seen = [];
+  for (const v of ['prate', 'urate', 'fprate', 'emp']) { await p.click(`#pg-lab [data-m="lab"][data-v="${v}"]`); await p.waitForTimeout(700);
+    seen.push(await p.evaluate(() => [document.getElementById('sq-lab').dataset.m, document.getElementById('sq-lab').querySelector('h2').textContent, document.getElementById('ln-fp').closest('.card').querySelector('h2').textContent])); }
+  ok('labour: the state table changes with each tab', new Set(seen.map(x => x[0] + x[1])).size === 4, seen.map(x => x[0]).join(','));
+  ok('labour: the state chart changes with each tab', new Set(seen.map(x => x[2])).size === 4, seen.map(x => x[2].split(':')[0]).join(' / '));
+  ok('labour: unemployment tab sorts the table from the highest rate', await p.click('#pg-lab [data-m="lab"][data-v="urate"]').then(() => p.waitForTimeout(600)).then(() => p.$$eval('#sq-lab tbody tr', r => r.map(t => parseFloat(t.cells[1].innerText)))).then(v => v.every((x, i) => i === 0 || x <= v[i - 1])));
   ok('no page errors', !errs.length, errs.join(' | ')); await b.close();
 })();

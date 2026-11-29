@@ -267,3 +267,7 @@ html { color-scheme: light; }
 .hx-core.hx-f4 { transform: rotateX(90deg) translateZ(calc(var(--hx-cube) / 2 - 1.5px)); } .hx-core.hx-f5 { transform: rotateX(-90deg) translateZ(calc(var(--hx-cube) / 2 - 1.5px)); }
 .hx-face { border-radius: 10px; box-shadow: inset 0 0 0 1.5px #0b0d12; }
 .hx-white { box-shadow: inset 0 0 0 1.5px #0b0d12; }
+
+/* ---------- labour table: the column for the chosen tab is highlighted ---------- */
+#sq-lab th.sq-on { color: var(--brand-red); }
+#sq-lab td.sq-on { font-weight: 800; background: rgba(227, 24, 55, .05); }

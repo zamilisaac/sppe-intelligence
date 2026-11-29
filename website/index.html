@@ -4481,6 +4481,17 @@ const SITE = (() => {
   /* ---------- labour market ---------- */
   function labPage() {
     const Lf = E().lfs, ys = Lf.years.slice(1), L = ys[ys.length - 1], v = (k, w, y) => at(Lf[k], Lf.years, w, y);
+    // the state chart follows the tab chosen above it
+    const LCH = () => ({
+      prate: { t: X('Penyertaan tenaga buruh', 'Labour force participation'), s: X('Semua penduduk umur bekerja berbanding wanita sahaja, dan garis Malaysia.', 'All working-age people against women only, with the Malaysia line.'), fmt: F.p, ax: F.p,
+        series: id => [{ label: 'Malaysia', vals: ys.map(y => v('prate', 'national', y)), nat: true }, { label: X('Semua', 'All'), vals: ys.map(y => v('prate', id, y)), color: 'var(--red)' }, { label: X('Wanita', 'Women'), vals: ys.map(y => v('fprate', id, y)), color: 'var(--s2)' }] },
+      fprate: { t: X('Penyertaan tenaga buruh wanita', 'Female labour force participation'), s: X('Wanita berbanding semua penduduk umur bekerja, dan garis Malaysia bagi wanita.', 'Women against all working-age people, with the Malaysia line for women.'), fmt: F.p, ax: F.p,
+        series: id => [{ label: X('Malaysia (wanita)', 'Malaysia (women)'), vals: ys.map(y => v('fprate', 'national', y)), nat: true }, { label: X('Wanita', 'Women'), vals: ys.map(y => v('fprate', id, y)), color: 'var(--red)' }, { label: X('Semua', 'All'), vals: ys.map(y => v('prate', id, y)), color: 'var(--s3)' }] },
+      urate: { t: X('Kadar pengangguran', 'Unemployment rate'), s: X('Negeri ini berbanding garis Malaysia. Lebih rendah lebih baik.', 'This state against the Malaysia line. Lower is better.'), fmt: F.p, ax: F.p,
+        series: id => [{ label: 'Malaysia', vals: ys.map(y => v('urate', 'national', y)), nat: true }, { label: sname(id), vals: ys.map(y => v('urate', id, y)), color: 'var(--red)' }] },
+      emp: { t: X('Penduduk bekerja', 'Employed persons'), s: X('Jumlah penduduk bekerja dan wanita bekerja di negeri ini, ribu orang.', 'All employed persons and women employed in this state, thousand persons.'), fmt: F.k, ax: F.kS,
+        series: id => [{ label: X('Semua', 'All'), vals: ys.map(y => v('emp', id, y)), color: 'var(--red)' }, { label: X('Wanita', 'Women'), vals: ys.map(y => v('femp', id, y)), color: 'var(--s2)' }] }
+    })[['fprate', 'urate', 'emp'].includes(U.lab.m) ? U.lab.m : 'prate'];
     topic('lab', {
       num: 4, metrics: ['prate', 'urate', 'fprate', 'emp'],
       desc: X('Berapa ramai yang bekerja, berapa ramai yang mencari kerja, dan sejauh mana penduduk umur bekerja menyertai pasaran buruh di setiap negeri.', 'How many people are working, how many are looking for work, and how far the working-age population takes part in the labour market in each state.'),
@@ -4498,10 +4509,10 @@ const SITE = (() => {
       },
       extra: Y => {
         const id = S.sel, R = [[X('Tenaga buruh', 'Labour force'), 'lf', F.k], [X('Bekerja', 'Employed'), 'emp', F.k], [X('Menganggur', 'Unemployed'), 'unemp', F.k], [X('Luar tenaga buruh', 'Outside labour force'), 'out', F.k], [X('Kadar penyertaan', 'Participation rate'), 'prate', F.p], [X('Kadar pengangguran', 'Unemployment rate'), 'urate', F.p], [X('Kadar penyertaan wanita', 'Female participation rate'), 'fprate', F.p], [X('Wanita bekerja', 'Women employed'), 'femp', F.k]];
-        return `<section class="row r3"><article class="card"><div class="card-h"><div><h2>${esc(X('Penyertaan tenaga buruh: ', 'Labour force participation: ') + sname(id))}</h2><p class="sub">${esc(X('Semua penduduk umur bekerja berbanding wanita sahaja, dan garis Malaysia.', 'All working-age people against women only, with the Malaysia line.'))}</p></div></div><div class="chart" id="ln-fp"></div><div class="tip" hidden></div></article>
+        return `<section class="row r3"><article class="card"><div class="card-h"><div><h2>${esc(LCH().t + ': ' + sname(id))}</h2><p class="sub">${esc(LCH().s)}</p></div></div><div class="chart" id="ln-fp"></div><div class="tip" hidden></div></article>
           <article class="card"><div class="card-h"><div><h2>${esc(X('Profil pasaran buruh, ', 'Labour market profile, ') + Y)}</h2><p class="sub">${esc(sname(id) + X(' berbanding Malaysia', ' vs Malaysia'))}</p></div></div><div class="tbl-w"><table class="tbl"><thead><tr><th>${esc(X('Penunjuk', 'Indicator'))}</th><th>${esc(short(id))}</th><th>Malaysia</th></tr></thead><tbody>${R.map(([l, k, f]) => `<tr><td>${esc(l)}</td><td>${esc(f(v(k, id, Y)))}</td><td>${esc(f(v(k, 'national', Y)))}</td></tr>`).join('')}</tbody></table></div><p class="foot">${esc(X('Tidak tersedia: guna tenaga mengikut sektor bagi setiap negeri.', 'Not available: employment by sector for each state.'))}</p></article></section>`;
       },
-      after: () => { const id = S.sel; drawLine($('ln-fp'), { years: ys, series: [{ label: 'Malaysia', vals: ys.map(y => v('prate', 'national', y)), nat: true }, { label: X('Semua', 'All'), vals: ys.map(y => v('prate', id, y)), color: 'var(--red)' }, { label: X('Wanita', 'Women'), vals: ys.map(y => v('fprate', id, y)), color: 'var(--s2)' }], fmt: F.p, ax: F.p, title: X('Penyertaan tenaga buruh', 'Labour force participation') }); },
+      after: () => { const id = S.sel, c = LCH(); drawLine($('ln-fp'), { years: ys, series: c.series(id), fmt: c.fmt, ax: c.ax, title: c.t }); },
       notes: [
         X('Sumber: DOSM, Survei Tenaga Buruh (lfs_state_sex), 2011–2025, bilangan dalam ribu orang.', 'Source: DOSM, Labour Force Survey (lfs_state_sex), 2011–2025, numbers in thousand persons.'),
         X('Fail sumber tiada baris Malaysia. Bilangan Malaysia di sini ialah jumlah 16 negeri dan wilayah persekutuan, dan kadar Malaysia dikira semula daripada jumlah itu, jadi mungkin berbeza sedikit daripada angka rasmi.', 'The source file has no Malaysia row. Malaysia numbers here are the sum of the 16 states and federal territories, and Malaysia rates are recalculated from that sum, so they may differ slightly from the official figures.'),

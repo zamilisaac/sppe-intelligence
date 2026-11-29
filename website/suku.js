@@ -69,15 +69,38 @@ const SUKU = (() => {
 
   function lab() {
     const q = P().lfsq, mo = P().lfsm; let h = '';
-    if (q && q.states) {
+    // the table follows the tab chosen above it (participation, unemployment, women's participation, employed persons)
+    const pick = document.querySelector('#pg-lab [data-m="lab"][aria-pressed="true"]'), m = pick ? pick.dataset.v : 'prate';
+    const L = P().lfs;
+    if (m === 'fprate' && L && L.series) {
+      // women's participation by state is published yearly only (lfs_state_sex), so this table is annual and says so
+      const ys = L.years, Y = ys[ys.length - 1], i = ys.length - 1, j = i - 1;
+      const st = Object.keys(L.series).filter(k => k.endsWith('|female')).map(k => k.split('|')[0]);
+      const get = (s, sex, f, ix) => { const r = L.series[s + '|' + sex]; return r && r[f] ? r[f][ix] : null; };
+      const rows = st.map(s => ({ s, f: get(s, 'female', 'prate', i), m: get(s, 'male', 'prate', i), f0: get(s, 'female', 'prate', j) })).filter(r => r.f != null);
+      const nat = rows.find(r => r.s === 'Malaysia'), rest = rows.filter(r => r.s !== 'Malaysia').sort((x, y) => y.f - x.f);
+      const tr = (r, strong) => { const gap = r.m != null ? r.m - r.f : null, df = r.f0 != null ? r.f - r.f0 : null;
+        return `<tr${strong ? ' class="sq-tot"' : ''}><td>${esc(r.s)}</td><td class="num sq-on">${nf(r.f, 1)}%</td><td class="num">${nf(r.m, 1)}%</td><td class="num">${gap == null ? '–' : (gap < 0 ? '−' : '') + nf(Math.abs(gap), 1) + X(' mata %', ' pp')}</td><td class="num ${cls(df)}">${pp(df)}</td></tr>`; };
+      h += `<section class="card sq-card" id="sq-lab" data-m="${m}"><div class="card-h"><div><h2>${esc(X('Penyertaan tenaga buruh wanita mengikut negeri', 'Female labour force participation by state'))} · ${Y}</h2>
+        <p class="sub">${esc(X(`Kadar penyertaan wanita dan lelaki bagi ${Y}, jurang antara keduanya, dan perubahan berbanding ${Y - 1}. Disusun dari penyertaan wanita tertinggi. Data mengikut jantina diterbitkan setiap tahun, bukan setiap suku.`, `Female and male participation in ${Y}, the gap between them, and the change from ${Y - 1}. Sorted from the highest female participation. Data by sex is published yearly, not quarterly.`))}</p></div>
+        <span class="pill q-lead">${esc(X('Tahunan', 'Annual'))} · ${Y}</span></div>
+        <div class="tbl-w"><table class="tbl tight"><thead><tr><th>${esc(X('Negeri', 'State'))}</th><th class="num sq-on">${esc(X('Wanita', 'Women'))}</th><th class="num">${esc(X('Lelaki', 'Men'))}</th><th class="num">${esc(X('Jurang', 'Gap'))}</th><th class="num">${esc(X('Perubahan wanita', 'Change, women'))}</th></tr></thead><tbody>
+        ${nat ? tr(nat, true) : ''}${rest.map(r => tr(r)).join('')}</tbody></table></div>
+        <p class="sq-src">${esc(X('Sumber: OpenDOSM lfs_state_sex (Survei Tenaga Buruh tahunan).', 'Source: OpenDOSM lfs_state_sex (annual Labour Force Survey).'))}</p></section>`;
+    } else if (q && q.states) {
       const d = q.dates, n = d.length - 1, b = n - 4 >= 0 ? n - 4 : null, last = qName(d[n]);
-      const names = Object.keys(q.states).filter(s => s !== 'Malaysia').sort((a, c) => (q.states[c].urate[n] || 0) - (q.states[a].urate[n] || 0));
+      const key = m === 'urate' ? 'urate' : m === 'emp' ? 'emp' : 'prate';
+      const names = Object.keys(q.states).filter(s => s !== 'Malaysia').sort((a, c) => (q.states[c][key][n] || 0) - (q.states[a][key][n] || 0));
+      const on = k => k === key ? ' sq-on' : '';
       const row = (s, strong) => { const x = q.states[s]; const du = b != null && x.urate[n] != null && x.urate[b] != null ? x.urate[n] - x.urate[b] : null; const dp = b != null && x.prate[n] != null && x.prate[b] != null ? x.prate[n] - x.prate[b] : null;
-        return `<tr${strong ? ' class="sq-tot"' : ''}><td>${esc(s)}</td><td class="num">${nf(x.urate[n], 1)}%</td><td class="num ${du == null ? '' : du <= 0 ? 'sq-up' : 'sq-dn'}">${pp(du)}</td><td class="num">${nf(x.prate[n], 1)}%</td><td class="num ${cls(dp)}">${pp(dp)}</td><td class="num">${nf(x.emp[n], 1)}</td></tr>`; };
-      h += `<section class="card sq-card" id="sq-lab"><div class="card-h"><div><h2>${esc(X('Tenaga buruh suku terkini mengikut negeri', 'Latest quarter labour force by state'))} · ${esc(last)}</h2>
-        <p class="sub">${esc(X(`Kadar pengangguran dan kadar penyertaan tenaga buruh bagi ${last}, berbanding suku yang sama tahun lepas (${b != null ? qName(d[b]) : '–'}). Disusun dari kadar pengangguran tertinggi. Guna tenaga dalam ribu orang.`, `Unemployment and labour force participation rates for ${last}, compared with the same quarter last year (${b != null ? qName(d[b]) : '–'}). Sorted by highest unemployment. Employment in thousands.`))}</p></div>
+        const de = b != null && x.emp[n] != null && x.emp[b] ? (x.emp[n] / x.emp[b] - 1) * 100 : null;
+        return `<tr${strong ? ' class="sq-tot"' : ''}><td>${esc(s)}</td><td class="num${on('urate')}">${nf(x.urate[n], 1)}%</td><td class="num ${du == null ? '' : du <= 0 ? 'sq-up' : 'sq-dn'}">${pp(du)}</td><td class="num${on('prate')}">${nf(x.prate[n], 1)}%</td><td class="num ${cls(dp)}">${pp(dp)}</td><td class="num${on('emp')}">${nf(x.emp[n], 1)}</td><td class="num ${cls(de)}">${pc(de)}</td></tr>`; };
+      const by = { urate: X('kadar pengangguran tertinggi', 'the highest unemployment rate'), prate: X('kadar penyertaan tertinggi', 'the highest participation rate'), emp: X('bilangan penduduk bekerja terbesar', 'the largest number employed') }[key];
+      const title = { urate: X('Kadar pengangguran mengikut negeri', 'Unemployment rate by state'), prate: X('Kadar penyertaan tenaga buruh mengikut negeri', 'Labour force participation by state'), emp: X('Penduduk bekerja mengikut negeri', 'Employed persons by state') }[key];
+      h += `<section class="card sq-card" id="sq-lab" data-m="${key}"><div class="card-h"><div><h2>${esc(title)} · ${esc(last)}</h2>
+        <p class="sub">${esc(X(`Suku terkini ${last}, berbanding suku yang sama tahun lepas (${b != null ? qName(d[b]) : '–'}). Disusun dari ${by}. Penduduk bekerja dalam ribu orang.`, `Latest quarter ${last}, compared with the same quarter last year (${b != null ? qName(d[b]) : '–'}). Sorted from ${by}. Employed persons in thousands.`))}</p></div>
         <span class="pill q-lead">${esc(X('Suku', 'Quarterly'))} · ${esc(last)}</span></div>
-        <div class="tbl-w"><table class="tbl tight"><thead><tr><th>${esc(X('Negeri', 'State'))}</th><th class="num">${esc(X('Pengangguran', 'Unemployment'))}</th><th class="num">${esc(X('Perubahan', 'Change'))}</th><th class="num">${esc(X('Penyertaan', 'Participation'))}</th><th class="num">${esc(X('Perubahan', 'Change'))}</th><th class="num">${esc(X("Bekerja ('000)", "Employed ('000)"))}</th></tr></thead><tbody>
+        <div class="tbl-w"><table class="tbl tight"><thead><tr><th>${esc(X('Negeri', 'State'))}</th><th class="num${on('urate')}">${esc(X('Pengangguran', 'Unemployment'))}</th><th class="num">${esc(X('Perubahan', 'Change'))}</th><th class="num${on('prate')}">${esc(X('Penyertaan', 'Participation'))}</th><th class="num">${esc(X('Perubahan', 'Change'))}</th><th class="num${on('emp')}">${esc(X("Bekerja ('000)", "Employed ('000)"))}</th><th class="num">${esc(X('Perubahan', 'Change'))}</th></tr></thead><tbody>
         ${q.states.Malaysia ? row('Malaysia', true) : ''}${names.map(s => row(s)).join('')}</tbody></table></div>
         <p class="sq-src">${esc(X('Sumber: OpenDOSM lfs_qtr_state (Survei Tenaga Buruh suku tahunan).', 'Source: OpenDOSM lfs_qtr_state (quarterly Labour Force Survey).'))}</p></section>`;
     }
