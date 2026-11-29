@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPPE Intelligence · MPC</title>
+<meta name="description" content="Produktiviti, KDNK, gaji dan pasaran buruh bagi 14 negeri daripada data rasmi DOSM. Perbadanan Produktiviti Malaysia.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0d0d;--ink2:#1c1c1c;--paper:#fff;--mist:#f4f4f5;--line:#e6e6e8;--grey:#5f6368;--yellow:#ffd60a;--red:#e11d2e;--green:#22c55e;--teal:#2dd4bf;--font:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:var(--font);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff}
+.top-in{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:10px 24px}
+.ham{width:38px;height:38px;border-radius:10px;border:0;background:transparent;color:#fff;display:grid;place-items:center}
+.ham:hover{background:#262626}
+.search{display:flex;align-items:center;gap:8px;background:#fff;color:var(--grey);border-radius:999px;padding:8px 14px;max-width:300px;font-size:14px}
+.search input{border:0;outline:0;font:inherit;width:100%;color:var(--ink);background:transparent}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;white-space:nowrap}
+.plate{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:4px 8px}.mpc-logo{display:block;height:34px;width:auto}
+.bar{width:1px;height:22px;background:#4a4a4a}
+.bname{font-weight:800;letter-spacing:1.5px;font-size:15px;line-height:1.15}.bname span{font-weight:500;color:#cfcfcf;letter-spacing:.5px}
+.right{justify-self:end;display:flex;align-items:center;gap:10px}
+.lang{display:flex;background:#262626;border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:#bdbdbd;font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:var(--ink);border:0;border-radius:999px;padding:9px 16px;font-weight:800;font-size:13px;text-decoration:none;letter-spacing:.3px}
+.cta .dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
+.cta .ts{display:none}
+.user{display:none;align-items:center;gap:8px;color:#e5e5e5;font-size:13px;font-weight:600}
+.av{width:28px;height:28px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:12px}
+body.staff .user{display:flex}body.staff .login{display:none}
+.staffonly{display:none!important}body.staff .staffonly{display:inline-flex!important}
+/* nav */
+.nav{border-bottom:1px solid var(--line);background:#fff}
+.nav ul{max-width:1440px;margin:0 auto;padding:0 24px;list-style:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.nav a{display:block;padding:14px 14px;font-size:14px;font-weight:600;color:#3a3a3a;text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+.nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}.nav a:hover{color:var(--ink)}
+/* hero */
+.hero{max-width:1440px;margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 116px)}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:1.6px;color:#3a3a3a;text-transform:uppercase}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+h1{font-size:clamp(40px,6vw,84px);line-height:1.02;letter-spacing:-2px;margin:18px 0 22px;font-weight:800}
+.tw{display:inline-block;position:relative;min-height:1.02em}
+.tw .w{background:linear-gradient(transparent 88%,var(--yellow) 88%,var(--yellow) 96%,transparent 96%)}
+.caret{display:inline-block;width:3px;height:.9em;background:var(--ink);margin-left:4px;vertical-align:-.08em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lead{font-size:clamp(16px,1.4vw,20px);line-height:1.55;color:#4a4a4a;max-width:620px;margin:0 0 30px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:15px 24px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:#2a2a2a}
+.btn.light{background:#fff;color:var(--ink);border-color:var(--line)}.btn.light:hover{border-color:var(--ink)}
+.play{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:9px}
+.src{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:34px;font-size:13px;color:var(--grey)}
+.src b{color:#2a2a2a;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.chk{width:16px;height:16px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:10px}
+/* cube (6 faces, free orbit, drag with inertia, light from the top left) */
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.cstage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;perspective:1250px;user-select:none;padding-top:30px}
+.cube-viewport{width:var(--cube-size,300px);height:var(--cube-size,300px);position:relative;transform-style:preserve-3d;cursor:grab;touch-action:pan-y;will-change:transform}
+.cube-viewport.is-dragging{cursor:grabbing}
+.cube-pivot{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.cube-face{position:absolute;inset:0;width:var(--cube-size,300px);height:var(--cube-size,300px);backface-visibility:hidden;overflow:hidden;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 0 0 .5px rgba(11,13,18,.14)}
+.face-canvas{width:300px;height:300px;padding:22px;position:relative;display:flex;flex-direction:column;justify-content:space-between;transform:scale(var(--cube-scale,1));transform-origin:top left}
+.face-front{transform:rotateY(0deg) translateZ(var(--cube-half,150px))}.face-right{transform:rotateY(90deg) translateZ(var(--cube-half,150px))}
+.face-back{transform:rotateY(180deg) translateZ(var(--cube-half,150px))}.face-left{transform:rotateY(-90deg) translateZ(var(--cube-half,150px))}
+.face-top{transform:rotateX(90deg) translateZ(var(--cube-half,150px))}.face-bottom{transform:rotateX(-90deg) translateZ(var(--cube-half,150px))}
+.face-lighting{position:absolute;inset:0;pointer-events:none;z-index:20;border-radius:inherit}
+.face-specular{position:absolute;inset:0;pointer-events:none;z-index:21;border-radius:inherit;opacity:0;background:linear-gradient(135deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 65%)}
+.cube-shadow{width:calc(var(--cube-size,300px)*.78);height:32px;margin-top:48px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(11,13,18,.24) 0%,rgba(11,13,18,.08) 50%,transparent 76%);filter:blur(8px);pointer-events:none}
+.micro-grid-dark{background-color:#0b0d12;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:20px 20px;color:#fff}
+.face-white-arch{background:#fafafa;box-shadow:inset 0 0 0 1.5px rgba(11,13,18,.85);color:#0b0d12}
+.face-obsidian{background:radial-gradient(circle at 50% 40%,#141b2b 0%,#080b12 80%);color:#fff}
+.face-gold-surface{background:#ffd000;color:#0b0d12}
+.face-crimson-surface{background:linear-gradient(155deg,#e31837 0%,#b80f2a 100%);color:#fff}
+.face-carbon-surface{background:radial-gradient(circle at 50% 48%,#161b24 0%,#0a0c10 78%);color:#fff}
+.fx-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fx-k{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.fx-b{padding:2px 8px;border-radius:999px;font-size:9.5px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.fx-v{font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.fx-f{padding-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:11px;gap:8px}
+.fx-n{font-weight:800;opacity:.5}
+.tnum{font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:2px;height:12px;padding:2px;border-radius:999px;background:#f1f1f2;border:1px solid #e5e5e5;overflow:hidden}
+.seg i{display:block;height:100%}.seg i:first-child{border-radius:999px 0 0 999px}.seg i:last-child{border-radius:0 999px 999px 0}
+.lgd{display:flex;justify-content:space-between;font-size:9.5px;font-weight:600;color:#666;margin-top:8px}.lgd span{display:flex;align-items:center;gap:4px}.lgd b{width:8px;height:8px;border-radius:50%;display:inline-block}
+.hb{height:10px;border-radius:999px;background:rgba(0,0,0,.15);overflow:hidden}.hb i{display:block;height:100%;border-radius:999px}
+@keyframes radarSweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}.radar-beam{animation:radarSweep 4.2s linear infinite}
+@keyframes nodePulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(2.4);opacity:0}}.map-pulse{transform-box:fill-box;transform-origin:center;animation:nodePulse 2.4s ease-out infinite}
+@keyframes live{50%{opacity:.35}}.live{animation:live 1.4s ease-in-out infinite}
+.map-st{transition:opacity .2s}
+.tabs{position:relative;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:var(--mist);padding:4px;border-radius:999px}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;color:#555}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.hint{position:relative;z-index:5;font-size:12px;color:#8a8a8a;text-align:center}
+@media (prefers-reduced-motion:reduce){.radar-beam,.map-pulse,.live{animation:none}}
+/* public vs staff strip */
+.split{max-width:1440px;margin:0 auto;padding:10px 24px 70px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{border-radius:22px;padding:28px;border:1px solid var(--line)}
+.card h2{margin:0 0 6px;font-size:22px;letter-spacing:-.4px}.card p{margin:0 0 16px;color:#555;line-height:1.5}
+.card ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card li{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600}
+.card li i{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px}
+.card.pub li i{background:var(--mist)}
+.card.stf{background:var(--ink);color:#fff;border-color:var(--ink)}.card.stf p{color:#bdbdbd}.card.stf li i{background:var(--yellow);color:var(--ink)}
+.card .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px;color:var(--grey)}.card.stf .tag{color:var(--yellow)}
+.card .cta{margin-top:20px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:var(--ink);color:#fff;z-index:41;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:22px 24px}
+.open .scrim{opacity:1;pointer-events:auto}.open .drawer{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid #2a2a2a}
+.dh button{background:transparent;border:0;color:#bbb;font-size:22px}
+.drawer nav{display:flex;flex-direction:column;gap:2px;margin-top:16px}
+.drawer nav a{padding:11px 0;text-decoration:none;font-weight:700;font-size:16px}
+.drawer nav a.hl{color:var(--yellow)}
+.dsec{margin-top:18px;padding-top:14px;border-top:1px solid #2a2a2a;font-size:11px;font-weight:800;letter-spacing:1.4px;color:#8a8a8a;text-transform:uppercase}
+.drawer nav a .lk{font-size:11px;color:#8a8a8a;margin-left:6px;font-weight:600}
+body.staff .drawer nav a .lk{display:none}
+.df{margin-top:auto;font-size:12px;color:#8a8a8a;border-top:1px solid #2a2a2a;padding-top:14px}.df b{color:#ddd}
+/* responsive */
+@media (max-width:980px){.hero{grid-template-columns:1fr;min-height:0;padding-top:36px}.stage{order:2}.split{grid-template-columns:1fr}.top-in{grid-template-columns:auto minmax(0,1fr) auto}.search{display:none}.top-in .sp{display:none}}
+@media (max-width:560px){.top-in{padding:10px 16px;gap:8px}.cta.login span.t{display:none}.cta.login .ts{display:inline}.fh{font-size:11px;letter-spacing:1px}.pill{font-size:11px;padding:4px 8px}.face{padding:22px}.lang{display:none}.hero,.split{padding-left:16px;padding-right:16px}.nav ul{padding:0 8px}.card ul{grid-template-columns:1fr}.mpc-logo{height:28px}.plate{padding:3px 6px}.bname{font-size:11px;letter-spacing:1px;line-height:1.15}.bname span{display:block;letter-spacing:.5px}.brand{gap:8px}.top-in{grid-template-columns:auto minmax(0,1fr) auto}.cta.login{padding:8px 12px;font-size:12px}.cta.login svg,.top .cta .dot{display:none}.mpc-logo{height:24px}.ham{width:32px}.bname{font-size:13px;letter-spacing:1px}h1{letter-spacing:-1px}}
+@media (prefers-reduced-motion:reduce){.cube,.drawer,.scrim{transition:none}.caret{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <button class="ham" id="ham" aria-label="Buka menu" data-l-aria="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr" data-l="searchL">Cari</span><input type="search" data-l-ph="search" placeholder="Cari negeri atau topik..."></label>
+    <a class="brand" href="/selamat-datang.html" aria-label="MPC, SPPE Intelligence"><span class="plate"><img class="mpc-logo" src="/assets/mpc-logo.png" alt="Perbadanan Produktiviti Malaysia (MPC)" width="1809" height="825"></span><span class="bar"></span><span class="bname">SPPE <span data-l="brandSub">INTELLIGENCE</span></span></a>
+    <span class="sp"></span>
+    <div class="right">
+      <div class="lang" role="group" aria-label="Bahasa"><button id="bm" aria-pressed="true">BM</button><button id="en" aria-pressed="false">EN</button></div>
+      <a class="cta login" href="/auth/login?r=/"><span class="dot"></span><span class="t" data-l="login">LOG MASUK</span><span class="ts" data-l="loginS">LOG MASUK</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="cta staffonly" href="/#radar"><span class="dot"></span>RADAR DATA</a>
+      <span class="user"><span class="av" id="av">MP</span><span id="uname">Staf MPC</span></span>
+    </div>
+  </div>
+</header>
+<nav class="nav" aria-label="Utama"><ul>
+  <li><a href="/selamat-datang.html" aria-current="page" data-l="n0">Utama</a></li>
+  <li><a href="/#profil" data-l="n1">Profil Negeri</a></li>
+  <li><a href="/#productivity" data-l="n2">Produktiviti Buruh</a></li>
+  <li><a href="/#gdp" data-l="n3">KDNK &amp; Struktur</a></li>
+  <li><a href="/#wages" data-l="n4">Gaji &amp; Upah</a></li>
+  <li><a href="/#labour" data-l="n5">Pasaran Buruh</a></li>
+  <li><a href="/#makmal" data-l="n8">Makmal Data</a></li>
+  <li><a href="/#reports" data-l="n9">Laporan</a></li>
+  <li><a href="/#intel" data-l="n6">Kecerdasan Ekonomi</a></li>
+  <li><a href="/#method" data-l="n7">Metodologi</a></li>
+</ul></nav>
+
+<main>
+<section class="hero">
+  <div>
+    <div class="eyebrow"><i></i><span data-l="eyebrow">Data rasmi DOSM · Analitik negeri</span></div>
+    <h1><span data-l="h1a">Data Yang Menggerakkan</span><br><span class="tw"><span class="w" id="tw"></span><span class="caret" aria-hidden="true"></span></span></h1>
+    <p class="lead" data-l="lead">Produktiviti, KDNK, gaji dan pasaran buruh bagi 14 negeri, terus daripada data rasmi Jabatan Perangkaan Malaysia dan dikemas kini sebaik data baharu diterbitkan.</p>
+    <div class="btns">
+      <a class="btn dark" href="/#productivity"><span data-l="b1">Teroka Data</span> <span id="by"></span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="btn light" href="#ringkasan"><span class="play">▶</span><span data-l="b2">Lihat Ringkasan</span></a>
+    </div>
+    <div class="src"><b><span class="chk">✓</span><span data-l="src">Sumber rasmi: Jabatan Perangkaan Malaysia (DOSM)</span></b><span id="upd"></span></div>
+  </div>
+  <div class="stage">
+    <div class="cstage" id="cstage">
+      <div id="cubeViewport" class="cube-viewport" tabindex="0" aria-roledescription="kiub data" aria-label="Metrik utama Malaysia">
+        <div id="cubePivot" class="cube-pivot">
+<div class="cube-face face-front micro-grid-dark" data-face-idx="0"><div class="face-canvas"><div class="fx-h"><span class="fx-k" style="color:#a3a3a3" id="c0k"></span><span class="fx-b" style="background:#e31837;color:#fff" id="c0b"></span></div>
+<div style="margin:auto 0 0;padding-top:4px"><div class="fx-v" style="font-size:38px" id="c0v">…</div>
+<div style="margin-top:10px;display:flex;align-items:center;gap:8px"><span class="fx-b tnum" style="background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#34d399;font-size:11px" id="c0g"></span><span style="font-size:10.5px;color:#a3a3a3;font-weight:500" id="c0u"></span></div>
+<svg viewBox="0 0 256 64" style="width:100%;height:64px;margin-top:14px;overflow:visible" aria-hidden="true" id="c0z"></svg></div>
+<div class="fx-f" style="border-top:1px solid rgba(255,255,255,.1)"><span style="color:#d4d4d4;font-weight:500" id="c0f"></span><span class="fx-n">01</span></div></div><div class="face-lighting"></div><div class="face-specular"></div></div>
+<div class="cube-face face-right face-white-arch" data-face-idx="1"><div class="face-canvas"><div class="fx-h"><span class="fx-k" style="color:#737373" id="c1k"></span><span class="fx-b tnum" style="background:#0b0d12;color:#fff" id="c1b"></span></div>
+<div style="margin:auto 0"><p style="margin:0 0 4px;font-size:11px;font-weight:600;color:#737373" id="c1l"></p><div class="fx-v" style="font-size:34px" id="c1v">…</div>
+<div style="margin-top:18px;padding:12px;border-radius:12px;background:#fff;border:1px solid #e5e5e5;box-shadow:0 1px 2px rgba(0,0,0,.05)">
+<div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:8px"><span id="c1t"></span><span class="tnum" style="color:#e31837" id="c1p"></span></div>
+<div class="seg" id="c1s"></div><div class="lgd" id="c1g"></div></div></div>
+<div class="fx-f" style="border-top:1px solid #e5e5e5"><span style="color:#525252;font-weight:600" id="c1f"></span><span class="fx-n">02</span></div></div><div class="face-lighting"></div><div class="face-specular"></div></div>
+<div class="cube-face face-back face-obsidian" data-face-idx="2"><div class="face-canvas"><div class="fx-h"><span class="fx-k" style="color:#38bdf8" id="c2k"></span><span class="fx-b" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff" id="c2b"></span></div>
+<div style="margin:auto 0;position:relative"><svg id="c2m" viewBox="0 0 1000 396" style="width:100%;height:auto;display:block" role="img"></svg></div>
+<div class="fx-f" style="border-top:1px solid rgba(255,255,255,.1)"><span style="display:flex;gap:10px;color:#d4d4d4;font-weight:500;font-size:10.5px"><span style="display:flex;align-items:center;gap:4px"><b style="width:8px;height:8px;border-radius:2px;background:#ffd000;display:inline-block"></b><span id="c2a"></span></span><span style="display:flex;align-items:center;gap:4px"><b style="width:8px;height:8px;border-radius:2px;background:#3a4a66;display:inline-block"></b><span id="c2c"></span></span></span><span class="fx-n">03</span></div></div><div class="face-lighting"></div><div class="face-specular"></div></div>
+<div class="cube-face face-left face-gold-surface" data-face-idx="3"><div class="face-canvas"><div class="fx-h"><span class="fx-k" style="color:rgba(0,0,0,.7)" id="c3k"></span><span class="fx-b tnum" style="background:#0b0d12;color:#ffd000" id="c3b"></span></div>
+<div style="margin:auto 0"><div class="fx-v" style="font-size:40px" id="c3v">…</div><p style="margin:4px 0 0;font-size:11px;font-weight:700;color:rgba(0,0,0,.7)" id="c3l"></p>
+<div style="margin-top:14px;display:grid;gap:9px" id="c3r"></div></div>
+<div class="fx-f" style="border-top:1px solid rgba(0,0,0,.15)"><span style="font-weight:700;color:rgba(0,0,0,.8)" id="c3f"></span><span class="fx-n">04</span></div></div><div class="face-lighting"></div><div class="face-specular"></div></div>
+<div class="cube-face face-top face-crimson-surface" data-face-idx="4"><div class="face-canvas"><div class="fx-h"><span class="fx-k" style="color:rgba(255,255,255,.85)" id="c4k"></span><span class="fx-b tnum" style="background:#fff;color:#e31837" id="c4b"></span></div>
+<div style="margin:auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px"><div><p style="margin:0;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.85)" id="c4l"></p>
+<div class="fx-v" style="font-size:34px;margin-top:4px" id="c4v">…</div><p style="margin:8px 0 0;font-size:10px;color:rgba(255,255,255,.9);font-weight:500" id="c4s"></p></div>
+<div style="position:relative;width:104px;height:104px;flex:0 0 104px"><svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:rotate(-90deg)"><circle cx="50" cy="50" r="39" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle id="c4d" cx="50" cy="50" r="39" fill="none" stroke="#ffd000" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 245.04"/></svg>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="fx-v" style="font-size:17px" id="c4p"></span><span style="font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.85);margin-top:2px" id="c4q"></span></div></div></div>
+<div class="fx-f" style="border-top:1px solid rgba(255,255,255,.2)"><span style="color:rgba(255,255,255,.9);font-weight:600" id="c4f"></span><span class="fx-n">05</span></div></div><div class="face-lighting"></div><div class="face-specular"></div></div>
+<div class="cube-face face-bottom face-carbon-surface" data-face-idx="5"><div class="face-canvas"><div class="fx-h"><span class="fx-k" style="color:#10b981" id="c5k"></span><span style="display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:700;color:#d4d4d4"><span class="live" style="width:8px;height:8px;border-radius:50%;background:#10b981"></span>LIVE</span></div>
+<div style="margin:auto 0;display:flex;flex-direction:column;align-items:center"><svg viewBox="0 0 200 156" style="width:100%;height:140px" aria-hidden="true">
+<defs><linearGradient id="rsg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981" stop-opacity=".55"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>
+<line x1="100" y1="12" x2="100" y2="144" stroke="rgba(16,185,129,.16)"/><line x1="34" y1="78" x2="166" y2="78" stroke="rgba(16,185,129,.16)"/>
+<circle cx="100" cy="78" r="60" fill="none" stroke="rgba(16,185,129,.28)"/><circle cx="100" cy="78" r="40" fill="none" stroke="rgba(16,185,129,.22)" stroke-dasharray="3 3"/><circle cx="100" cy="78" r="20" fill="none" stroke="rgba(16,185,129,.35)"/>
+<g class="radar-beam" style="transform-origin:100px 78px"><path d="M100 78 L100 18 A60 60 0 0 1 152 48 Z" fill="url(#rsg)"/><line x1="100" y1="78" x2="100" y2="18" stroke="#10b981" stroke-width="1.8"/></g>
+<circle cx="128" cy="54" r="3" fill="#ffd000"/><circle cx="76" cy="94" r="2.5" fill="#e31837"/><circle cx="100" cy="78" r="3.5" fill="#10b981"/></svg>
+<div style="text-align:center;margin-top:-2px"><div style="font-weight:800;font-size:14px;letter-spacing:.16em">SPPE INTELLIGENCE</div></div></div>
+<div class="fx-f" style="border-top:1px solid rgba(255,255,255,.1)"><span style="display:inline-flex;align-items:center;gap:6px;color:#d4d4d4;font-weight:500;font-size:10.5px"><span style="width:6px;height:6px;border-radius:50%;background:#10b981"></span><span id="c5f"></span></span><span class="fx-n">06</span></div></div><div class="face-lighting"></div><div class="face-specular"></div></div>
+        </div>
+      </div>
+      <div id="cubeShadow" class="cube-shadow"></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Metrik"><button role="tab" aria-selected="true" data-i="0" data-l="tb0"></button><button role="tab" aria-selected="false" data-i="1" data-l="tb1"></button><button role="tab" aria-selected="false" data-i="2" data-l="tb2"></button><button role="tab" aria-selected="false" data-i="3" data-l="tb3"></button><button role="tab" aria-selected="false" data-i="4" data-l="tb4"></button><button role="tab" aria-selected="false" data-i="5" data-l="tb5"></button></div>
+    <div class="hint" data-l="hint">Seret kiub atau klik tab untuk meneroka metrik utama</div>
+  </div>
+</section>
+
+<section class="split" id="ringkasan">
+  <div class="card pub">
+    <span class="tag" data-l="pubTag">Untuk semua</span>
+    <h2 data-l="pubH">Laman awam: data negeri yang mudah difahami</h2>
+    <p data-l="pubP">Tanpa log masuk. Setiap angka daripada DOSM, dengan penjelasan ringkas dalam BM dan Bahasa Inggeris.</p>
+    <ul>
+      <li><i>1</i><span data-l="pu1">Profil 14 negeri</span></li><li><i>2</i><span data-l="pu2">Produktiviti buruh mengikut sektor</span></li>
+      <li><i>3</i><span data-l="pu3">KDNK, gaji dan pasaran buruh</span></li><li><i>4</i><span data-l="pu4">Makmal Data: pengiraan dan formula</span></li>
+      <li><i>5</i><span data-l="pu5">Laporan yang telah diterbitkan</span></li><li><i>6</i><span data-l="pu6">Metodologi dan sumber</span></li>
+    </ul>
+  </div>
+  <div class="card stf">
+    <span class="tag" data-l="stTag">Staf MPC · log masuk Microsoft</span>
+    <h2 data-l="stH">Ruang kerja MPC: alat analisis dan pemantauan</h2>
+    <p data-l="stP">Log masuk dengan akaun Outlook MPC untuk alat pemantauan dan kerja dalaman.</p>
+    <ul>
+      <li><i>★</i><span data-l="st1">Radar Data: jadual dan kelulusan data DOSM</span></li><li><i>★</i><span data-l="st2">Draf laporan dan surat berita sebelum terbit</span></li>
+      <li><i>★</i><span data-l="st3">Notifikasi data baharu</span></li><li><i>★</i><span data-l="st4">Kit taklimat dan bengkel negeri</span></li>
+    </ul>
+    <a class="cta login" href="/auth/login?r=/"><span class="dot"></span><span data-l="login">LOG MASUK</span></a>
+    <a class="cta staffonly" href="/#radar"><span class="dot"></span><span data-l="open">BUKA RUANG KERJA</span></a>
+  </div>
+</section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+  <div class="dh"><span class="brand"><span class="plate"><img class="mpc-logo" src="/assets/mpc-logo.png" alt="Perbadanan Produktiviti Malaysia (MPC)" width="1809" height="825"></span><span class="bar"></span><span class="bname">SPPE <span>INTELLIGENCE</span></span></span><button id="close" aria-label="Tutup menu">×</button></div>
+  <nav>
+    <a class="hl" href="/selamat-datang.html" data-l="n0">Utama</a>
+    <a href="/#profil" data-l="d1">Profil 14 Negeri</a>
+    <a href="/#productivity" data-l="n2">Produktiviti Buruh</a>
+    <a href="/#gdp" data-l="n3">KDNK &amp; Struktur</a>
+    <a href="/#wages" data-l="n4">Gaji &amp; Upah</a>
+    <a href="/#labour" data-l="n5">Pasaran Buruh</a>
+    <a href="/#makmal" data-l="dm">Makmal Data</a>
+    <a href="/#reports" data-l="dl">Laporan</a>
+    <a href="/#method" data-l="d6">Metodologi DOSM</a>
+    <div class="dsec" data-l="dsec">Staf MPC</div>
+    <a class="hl" href="/#radar"><span data-l="dr">Radar Data</span><span class="lk" data-l="lock">· log masuk</span></a>
+    <a href="/#drafts"><span data-l="dd">Draf laporan</span><span class="lk" data-l="lock">· log masuk</span></a>
+  </nav>
+  <div class="df"><b>SPPE Intelligence</b><br>Perbadanan Produktiviti Malaysia (MPC)</div>
+</aside>
+
+<script>
+(function () {
+  // ------------------------------------------------ language
+  const T = {
+    bm: { menu: 'Buka menu', searchL: 'Cari', search: 'Cari negeri atau topik...', brandSub: 'INTELLIGENCE', login: 'LOG MASUK', loginS: 'LOG MASUK', n0: 'Utama', n1: 'Profil Negeri', n2: 'Produktiviti Buruh', n3: 'KDNK & Struktur', n4: 'Gaji & Upah', n5: 'Pasaran Buruh', n6: 'Kecerdasan Ekonomi', n7: 'Metodologi', n8: 'Makmal Data', n9: 'Laporan',
+      eyebrow: 'Data rasmi DOSM · Analitik negeri', h1a: 'Data Yang Menggerakkan', lead: 'Produktiviti, KDNK, gaji dan pasaran buruh bagi 14 negeri, terus daripada data rasmi Jabatan Perangkaan Malaysia dan dikemas kini sebaik data baharu diterbitkan.',
+      b1: 'Teroka Data', b2: 'Lihat Ringkasan', src: 'Sumber rasmi: Jabatan Perangkaan Malaysia (DOSM)', upd: 'Dikemas kini', t0: 'Produktiviti', t1: 'KDNK negara', t2: 'Gaji & upah', t3: 'Pasaran buruh', l0: 'Produktiviti buruh', l1: 'KDNK Malaysia', l2: 'Gaji penengah bulanan',
+      t0s: 'Produktiviti', t1s: 'KDNK', t2s: 'Gaji', t3s: 'Buruh', hint: 'Seret kiub atau klik tab untuk meneroka metrik utama',
+      pubTag: 'Untuk semua', pubH: 'Laman awam: data negeri yang mudah difahami', pubP: 'Tanpa log masuk. Setiap angka daripada DOSM, dengan penjelasan ringkas dalam BM dan Bahasa Inggeris.',
+      pu1: 'Profil 14 negeri', pu2: 'Produktiviti buruh mengikut sektor', pu3: 'KDNK, gaji dan pasaran buruh', pu4: 'Makmal Data: pengiraan dan formula', pu5: 'Laporan yang telah diterbitkan', pu6: 'Metodologi dan sumber',
+      stTag: 'Staf MPC · log masuk Microsoft', stH: 'Ruang kerja MPC: alat analisis dan pemantauan', stP: 'Log masuk dengan akaun Outlook MPC untuk alat pemantauan dan kerja dalaman.',
+      st1: 'Radar Data: jadual dan kelulusan data DOSM', st2: 'Draf laporan dan surat berita sebelum terbit', st3: 'Notifikasi data baharu', st4: 'Kit taklimat dan bengkel negeri', open: 'BUKA RUANG KERJA',
+      d1: 'Profil 14 Negeri', d6: 'Metodologi DOSM', dsec: 'Staf MPC', dr: 'Radar Data', dm: 'Makmal Data', dl: 'Laporan', dd: 'Draf laporan', lock: '· log masuk',
+      words: ['Produktiviti', 'Negeri', 'Ekonomi', 'Masa Depan'], yoy: 'tahunan', perW: 'setiap pekerja', tri: 'trilion', mil: 'juta',
+      fast: (s, g) => `<b>${s}</b> tumbuh terpantas (${g})`, top3: (s, p) => `${s} menyumbang <b>${p}</b>`, wage: (hi, hv, lo) => `Tertinggi: <b>${hi} (${hv})</b> · Terendah: ${lo}`,
+      emp: 'Penduduk bekerja', lab: (u, p) => `Pengangguran <b>${u}</b> · Penyertaan tenaga buruh <b>${p}</b>`, months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'] },
+    en: { menu: 'Open menu', searchL: 'Search', search: 'Search a state or topic...', brandSub: 'INTELLIGENCE', login: 'LOG IN', loginS: 'LOG IN', n0: 'Home', n1: 'State Profiles', n2: 'Labour Productivity', n3: 'GDP & Structure', n4: 'Wages & Pay', n5: 'Labour Market', n6: 'Economic Intelligence', n7: 'Methodology', n8: 'Data Lab', n9: 'Reports',
+      eyebrow: 'Official DOSM data · State analytics', h1a: 'Data That Moves', lead: 'Productivity, GDP, wages and the labour market for 14 states, straight from official Department of Statistics Malaysia data and updated as soon as new data is published.',
+      b1: 'Explore the Data', b2: 'See the Summary', src: 'Official source: Department of Statistics Malaysia (DOSM)', upd: 'Updated', t0: 'Productivity', t1: 'National GDP', t2: 'Wages & pay', t3: 'Labour market', l0: 'Labour productivity', l1: 'Malaysia GDP', l2: 'Median monthly wage',
+      t0s: 'Productivity', t1s: 'GDP', t2s: 'Wages', t3s: 'Labour', hint: 'Drag the cube or click a tab to explore the headline figures',
+      pubTag: 'For everyone', pubH: 'Public site: state data that is easy to read', pubP: 'No login. Every figure from DOSM, with a short plain explanation in English and BM.',
+      pu1: 'Profiles of 14 states', pu2: 'Labour productivity by sector', pu3: 'GDP, wages and the labour market', pu4: 'Data Lab: calculations and formulas', pu5: 'Published reports', pu6: 'Methodology and sources',
+      stTag: 'MPC staff · Microsoft login', stH: 'MPC workspace: analysis and monitoring tools', stP: 'Log in with your MPC Outlook account for monitoring tools and internal work.',
+      st1: 'Data Radar: DOSM schedule and approvals', st2: 'Draft reports and newsletters before publication', st3: 'New-data notifications', st4: 'State briefing and workshop kits', open: 'OPEN THE WORKSPACE',
+      d1: 'Profiles of 14 States', d6: 'DOSM Methodology', dsec: 'MPC staff', dr: 'Data Radar', dm: 'Data Lab', dl: 'Reports', dd: 'Draft reports', lock: '· sign in',
+      words: ['Productivity', 'States', 'the Economy', 'the Future'], yoy: 'YoY', perW: 'per worker', tri: 'trillion', mil: 'million',
+      fast: (s, g) => `<b>${s}</b> grew fastest (${g})`, top3: (s, p) => `${s} contribute <b>${p}</b>`, wage: (hi, hv, lo) => `Highest: <b>${hi} (${hv})</b> · Lowest: ${lo}`,
+      emp: 'Employed persons', lab: (u, p) => `Unemployment <b>${u}</b> · Participation <b>${p}</b>`, months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] }
+  };
+  let lang = 'bm'; try { lang = localStorage.getItem('denyut-lang') || 'bm'; } catch (e) {}
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  function applyLang() {
+    const t = T[lang]; document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+    $$('[data-l]').forEach(e => { const v = t[e.dataset.l]; if (typeof v === 'string') e.textContent = v; });
+    $$('[data-l-ph]').forEach(e => e.placeholder = t[e.dataset.lPh]); $$('[data-l-aria]').forEach(e => e.setAttribute('aria-label', t[e.dataset.lAria]));
+    $('#bm').setAttribute('aria-pressed', lang === 'bm'); $('#en').setAttribute('aria-pressed', lang === 'en');
+    render(); restartTyping();
+  }
+  $('#bm').onclick = () => { lang = 'bm'; try { localStorage.setItem('denyut-lang', lang); } catch (e) {} applyLang(); };
+  $('#en').onclick = () => { lang = 'en'; try { localStorage.setItem('denyut-lang', lang); } catch (e) {} applyLang(); };
+
+  // ------------------------------------------------ staff state (set by the login middleware as window.SPPE_USER)
+  const U = window.SPPE_USER || (new URLSearchParams(location.search).get('staf') === '1' ? { name: 'Staf MPC (pratonton)' } : null);
+  if (U) { document.body.classList.add('staff'); $('#uname').textContent = U.name; $('#av').textContent = U.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+
+  // ------------------------------------------------ typing headline
+  let tTimer, wi = 0;
+  function restartTyping() {
+    clearTimeout(tTimer); const el = $('#tw'), words = T[lang].words;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = words[0]; return; }
+    let i = 0, del = false; wi = 0;
+    (function step() { const w = words[wi % words.length];
+      if (!del) { el.textContent = w.slice(0, ++i); if (i === w.length) { del = true; tTimer = setTimeout(step, 1800); return; } }
+      else { el.textContent = w.slice(0, --i); if (i === 0) { del = false; wi++; } }
+      tTimer = setTimeout(step, del ? 45 : 85); })();
+  }
+
+  // ------------------------------------------------ data: computed from the site's own DOSM data, never typed in
+  let D = null;
+  const nf = (v, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pc = v => (v >= 0 ? '+' : '−') + nf(Math.abs(v), 1) + '%';
+  const at = (ys, a, y) => { const i = ys.indexOf(y); return i < 0 ? null : a[i]; };
+  const NAME = { johor: 'Johor', kedah: 'Kedah', kelantan: 'Kelantan', melaka: 'Melaka', nsembilan: 'Negeri Sembilan', pahang: 'Pahang', perak: 'Perak', perlis: 'Perlis', ppinang: 'Pulau Pinang', sabah: 'Sabah', sarawak: 'Sarawak', selangor: 'Selangor', terengganu: 'Terengganu', kl: 'Kuala Lumpur' };
+  const short = s => s.replace('W.P. ', '');
+  const FT = k => /Putrajaya|Labuan/.test(k);
+  async function load() {
+    const [snap, html] = await Promise.all([fetch('/data/snapshot.json').then(r => r.json()), fetch('/index.html').then(r => r.text())]);
+    const k = JSON.parse(html.match(/id="k3-data">([\s\S]*?)<\/script>/)[1]);
+    const gm = html.indexOf('const MAPGEO = '), geo = JSON.parse(html.slice(gm + 15, html.indexOf(';\n', gm)));
+    const t1 = snap.tables['1'], ys = t1.years, Y = ys[ys.length - 1];
+    const lp = at(ys, t1.national, Y), lpG = (lp / at(ys, t1.national, Y - 1) - 1) * 100;
+    const states = Object.entries(t1.rows).filter(([id]) => NAME[id]).map(([id, v]) => ({ id, n: NAME[id], v: at(ys, v, Y), g: (at(ys, v, Y) / at(ys, v, Y - 1) - 1) * 100 }));
+    const fast = states.slice().sort((a, b) => b.g - a.g)[0];
+    const ny = k.nat.years, NY = ny[ny.length - 1], gdp = at(ny, k.nat.sectors.p0.gdp, NY), gdpG = (gdp / at(ny, k.nat.sectors.p0.gdp, NY - 1) - 1) * 100;
+    const sy = k.sgdp.years, st = Object.entries(k.sgdp.series).filter(([key]) => key.endsWith('|p0') && !key.startsWith('Supra')).map(([key, v]) => [short(key.split('|')[0]), at(sy, v, NY)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+    const stTot = st.reduce((s, x) => s + x[1], 0), top3 = st.slice(0, 3).map(x => [x[0], x[1] / stTot * 100]);
+    const wy = k.wsex.years, WY = wy[wy.length - 1], wm = k.wsex.series['Malaysia|both'], w = at(wy, wm, WY), wG = (w / at(wy, wm, WY - 1) - 1) * 100;
+    const ws = Object.entries(k.wsex.series).filter(([key]) => key.endsWith('|both') && !key.startsWith('Malaysia') && !FT(key)).map(([key, v]) => [short(key.split('|')[0]), at(wy, v, WY)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+    const m = k.lfsm, n = m.dates.length - 1, q = k.lfsq, qn = q.dates.length - 1;
+    const uLow = Object.entries(q.states).filter(([s]) => !FT(s)).map(([s, v]) => [short(s), v.urate[qn]]).filter(x => x[1] != null).sort((a, b) => a[1] - b[1])[0];
+    D = { Y, lp, lpG, fast, states, geo, lpSeries: ys.slice(-8).map(y => at(ys, t1.national, y)), NY, gdp, gdpG, top3, WY, w, wG, wHi: ws[0], wLo: ws[ws.length - 1],
+      mDate: m.dates[n], emp: m.emp[n], ur: m.urate[n], pr: m.prate[n], qDate: q.dates[qn], uLow, upd: snap.processedAt };
+    render();
+  }
+  const F = {
+    bm: { k0: y => `Produktiviti buruh ${y}`, u0: 'Nilai ditambah / pekerja', f0: (s, g) => `${s} tumbuh terpantas <b style="color:#ffd000">(${g})</b>`, yoy: 'tahunan',
+      k1: y => `KDNK nasional ${y}`, l1: 'Keluaran Dalam Negeri Kasar', tri: 'Trilion', of: 'KDNK negeri', oth: 'Lain-lain', f1: 'Enjin utama ekonomi negara',
+      k2: y => `Peta produktiviti ${y}`, b2: '14 negeri', a2: 'Atas paras nasional', c2: 'Bawah paras nasional', m2: 'Peta produktiviti buruh 14 negeri',
+      k3: y => `Gaji penengah ${y}`, l3: 'Penengah bulanan nasional', nat: 'Nasional', f3: 'Survei Gaji & Upah DOSM',
+      k4: d => `Pasaran buruh · ${d}`, b4: u => `Pengangguran ${u}`, l4: 'Penduduk bekerja', mil: 'Juta', s4: (s, u, d) => `Pengangguran terendah: ${s} (${u}, ${d})`, q4: 'Penyertaan', f4: 'Kadar penyertaan tenaga buruh',
+      k5: 'Radar Data MPC', f5: d => `Kemas kini: ${d}`, tb: ['Produktiviti', 'KDNK', 'Peta', 'Gaji', 'Buruh', 'Radar'], qn: ['ST1', 'ST2', 'ST3', 'ST4'] },
+    en: { k0: y => `Labour productivity ${y}`, u0: 'Value added / worker', f0: (s, g) => `${s} grew fastest <b style="color:#ffd000">(${g})</b>`, yoy: 'YoY',
+      k1: y => `National GDP ${y}`, l1: 'Gross Domestic Product', tri: 'Trillion', of: 'of state GDP', oth: 'Others', f1: 'The main engines of the economy',
+      k2: y => `Productivity map ${y}`, b2: '14 states', a2: 'Above national', c2: 'Below national', m2: 'Labour productivity map of 14 states',
+      k3: y => `Median wage ${y}`, l3: 'National monthly median', nat: 'National', f3: 'DOSM Salaries & Wages Survey',
+      k4: d => `Labour market · ${d}`, b4: u => `Unemployment ${u}`, l4: 'Employed persons', mil: 'Million', s4: (s, u, d) => `Lowest unemployment: ${s} (${u}, ${d})`, q4: 'Participation', f4: 'Labour force participation rate',
+      k5: 'MPC Data Radar', f5: d => `Updated: ${d}`, tb: ['Productivity', 'GDP', 'Map', 'Wages', 'Labour', 'Radar'], qn: ['Q1', 'Q2', 'Q3', 'Q4'] } };
+  const $i = id => document.getElementById(id);
+  function render() {
+    const t = T[lang], f = F[lang]; f.tb.forEach((x, i) => { const b = document.querySelector(`.tabs [data-i="${i}"]`); if (b) b.textContent = x; });
+    if (!D) return; const mo = d => { const [y, mm] = d.split('-'); return t.months[+mm - 1] + ' ' + y; }, qq = d => { const [y, mm] = d.split('-'); return f.qn[Math.floor((+mm - 1) / 3)] + ' ' + y; };
+    const dt = new Date(D.upd), ud = isNaN(dt) ? '' : dt.getDate() + ' ' + t.months[dt.getMonth()] + ' ' + dt.getFullYear();
+    $i('by').textContent = D.Y; $i('upd').textContent = t.upd + ': ' + ud;
+    // 01 productivity
+    $i('c0k').textContent = f.k0(D.Y); $i('c0b').textContent = 'DOSM ' + D.Y; $i('c0v').textContent = 'RM' + nf(D.lp);
+    $i('c0g').textContent = (D.lpG >= 0 ? '▲ ' : '▼ ') + pc(D.lpG) + ' ' + f.yoy; $i('c0u').textContent = f.u0; $i('c0f').innerHTML = f.f0(D.fast.n, pc(D.fast.g));
+    { const v = D.lpSeries, lo = Math.min(...v), hi = Math.max(...v), X = i => i * 256 / (v.length - 1), Yp = x => 54 - (x - lo) / ((hi - lo) || 1) * 46;
+      const pts = v.map((x, i) => X(i).toFixed(1) + ' ' + Yp(x).toFixed(1)), d = 'M' + pts.join(' L');
+      $i('c0z').innerHTML = `<defs><linearGradient id="pag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity=".38"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs><line x1="0" y1="58" x2="256" y2="58" stroke="rgba(255,255,255,.1)"/><path d="${d} L256 58 L0 58 Z" fill="url(#pag)"/><path d="${d}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="${Yp(v[v.length - 1]).toFixed(1)}" r="4" fill="#ffd000" stroke="#0b0d12" stroke-width="1.5"/>`; }
+    // 02 GDP
+    $i('c1k').textContent = f.k1(D.NY); $i('c1b').textContent = pc(D.gdpG) + ' ' + f.yoy; $i('c1l').textContent = f.l1;
+    $i('c1v').innerHTML = 'RM' + nf(D.gdp / 1e6, 2) + ` <span style="font-size:22px;font-weight:700;color:#525252">${f.tri}</span>`;
+    const tp = D.top3.reduce((s, x) => s + x[1], 0), cols = ['#0b0d12', '#e31837', '#ffd000', '#d4d4d4'];
+    $i('c1t').textContent = D.top3.map(x => x[0]).join(', '); $i('c1p').textContent = nf(tp, 1) + '% ' + f.of;
+    $i('c1s').innerHTML = D.top3.map((x, i) => `<i style="width:${x[1].toFixed(1)}%;background:${cols[i]}" title="${x[0]} ${nf(x[1], 1)}%"></i>`).join('') + `<i style="flex:1;background:${cols[3]}" title="${f.oth}"></i>`;
+    $i('c1g').innerHTML = D.top3.map((x, i) => `<span><b style="background:${cols[i]}"></b>${x[0].split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase() === 'KL' ? 'KL' : x[0].slice(0, 3).toUpperCase()}</span>`).join('') + `<span><b style="background:${cols[3]}"></b>${f.oth}</span>`;
+    $i('c1f').textContent = f.f1;
+    // 03 map: real state boundaries from the site's own map, shaded against the national level
+    $i('c2k').textContent = f.k2(D.Y); $i('c2b').textContent = f.b2; $i('c2a').textContent = f.a2; $i('c2c').textContent = f.c2; $i('c2m').setAttribute('aria-label', f.m2);
+    const byId = Object.fromEntries(D.states.map(s => [s.id, s])), G = D.geo;
+    let svg = '';
+    for (const [id, g] of Object.entries(G.states)) { const s = byId[id], fill = !s ? '#1d2433' : (s.v >= D.lp ? '#ffd000' : '#3a4a66');
+      svg += g.d ? `<path class="map-st" d="${g.d}" fill="${fill}" stroke="#0b0f18" stroke-width="1.2" stroke-linejoin="round"><title>${s ? s.n + ': RM' + nf(s.v) : id}</title></path>` : ''; }
+    for (const [id, g] of Object.entries(G.states)) { if (g.d || !g.c) continue; const s = byId[id], fill = !s ? '#1d2433' : (s.v >= D.lp ? '#ffd000' : '#3a4a66');
+      svg += `<circle cx="${g.c[0]}" cy="${g.c[1]}" r="9" fill="${fill}" stroke="#0b0f18" stroke-width="2"><title>${s ? s.n + ': RM' + nf(s.v) : id}</title></circle>`; }
+    const fc = G.states[D.fast.id] && G.states[D.fast.id].c;
+    if (fc) svg += `<circle cx="${fc[0]}" cy="${fc[1]}" r="16" fill="#10b981" class="map-pulse"/><circle cx="${fc[0]}" cy="${fc[1]}" r="8" fill="#10b981" stroke="#0b0f18" stroke-width="2"/><text x="${fc[0] + 20}" y="${fc[1] + 30}" fill="#6ee7b7" font-size="40" font-weight="800" font-family="Plus Jakarta Sans,Arial">${D.fast.n.toUpperCase()} ${pc(D.fast.g)}</text>`;
+    $i('c2m').setAttribute('viewBox', `0 0 ${G.w} ${G.h}`); $i('c2m').innerHTML = svg;
+    // 04 wages
+    $i('c3k').textContent = f.k3(D.WY); $i('c3b').textContent = pc(D.wG) + ' ' + f.yoy; $i('c3v').textContent = 'RM' + nf(D.w); $i('c3l').textContent = f.l3; $i('c3f').textContent = f.f3;
+    const mx = D.wHi[1], bar = (lab, v, c, b) => `<div><div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:${b ? 800 : 700};margin-bottom:4px"><span>${lab}</span><span class="tnum">RM${nf(v)}</span></div><div class="hb"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${c}"></i></div></div>`;
+    $i('c3r').innerHTML = bar(D.wHi[0], D.wHi[1], '#0b0d12', 1) + bar(f.nat, D.w, 'rgba(11,13,18,.75)') + bar(D.wLo[0], D.wLo[1], '#e31837');
+    // 05 labour
+    $i('c4k').textContent = f.k4(mo(D.mDate)); $i('c4b').textContent = f.b4(nf(D.ur, 1) + '%'); $i('c4l').textContent = f.l4;
+    $i('c4v').innerHTML = nf(D.emp / 1000, 2) + `<span style="display:block;font-size:18px;font-weight:700;color:#ffd000;margin-top:2px">${f.mil}</span>`;
+    $i('c4s').textContent = f.s4(D.uLow[0], nf(D.uLow[1], 1) + '%', qq(D.qDate)); $i('c4p').textContent = nf(D.pr, 1) + '%'; $i('c4q').textContent = f.q4; $i('c4f').textContent = f.f4;
+    $i('c4d').setAttribute('stroke-dasharray', (245.04 * D.pr / 100).toFixed(1) + ' 245.04');
+    // 06 radar
+    $i('c5k').textContent = f.k5; $i('c5f').textContent = f.f5(ud);
+  }
+
+  // ------------------------------------------------ cube: 60fps orbit, drag with inertia, light from the top left, tabs
+  const viewport = $i('cubeViewport'), pivot = $i('cubePivot'), shadow = $i('cubeShadow'), faces = [...viewport.querySelectorAll('.cube-face')], tabs = $$('.tabs button');
+  const NORMALS = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0], [0, -1, 0], [0, 1, 0]], TARGET = [[0, 0], [0, -90], [0, -180], [0, 90], [-90, 0], [90, 0]];
+  const Lr = [-0.42, -0.58, 0.70], Ll = Math.hypot(...Lr), LIGHT = Lr.map(v => v / Ll);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rx = -20, ry = -34, vx = 0, vy = 0, dragging = false, lx = 0, ly = 0, floatT = 0, lastT = performance.now(), resumeAt = 0, goal = null, active = -1;
+  function size() { const s = Math.round(Math.max(230, Math.min(320, Math.min(innerWidth * 0.66, 560 * 0.62)))); const r = document.documentElement.style;
+    r.setProperty('--cube-size', s + 'px'); r.setProperty('--cube-half', s / 2 + 'px'); r.setProperty('--cube-scale', (s / 300).toFixed(4)); }
+  size(); addEventListener('resize', size);
+  function shade() { const ax = rx * Math.PI / 180, ay = ry * Math.PI / 180, cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay); let best = -2, bi = 0;
+    faces.forEach((f, i) => { const [nx0, ny0, nz0] = NORMALS[i], x1 = nx0 * cy + nz0 * sy, z1 = -nx0 * sy + nz0 * cy, nx = x1, ny = ny0 * cx - z1 * sx, nz = ny0 * sx + z1 * cx;
+      const dot = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
+      f.children[1].style.backgroundColor = `rgba(0,0,0,${Math.max(0, Math.min(0.42, (0.72 - dot) * 0.34)).toFixed(3)})`;
+      f.children[2].style.opacity = Math.max(0, Math.min(0.65, (dot - 0.32) * 0.92)).toFixed(3);
+      if (nz > best) { best = nz; bi = i; } });
+    if (bi !== active) { active = bi; tabs.forEach((b, k) => b.setAttribute('aria-selected', k === bi)); } }
+  const wrap = a => ((a + 180) % 360 + 360) % 360 - 180;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; floatT += dt * 1.9;
+    const floatY = RM ? 0 : Math.sin(floatT) * 10;
+    if (!dragging) {
+      if (goal) { const k = 1 - Math.exp(-7 * dt); rx += (goal[0] - rx) * k; ry += wrap(goal[1] - ry) * k; if (Math.abs(goal[0] - rx) < 0.05 && Math.abs(wrap(goal[1] - ry)) < 0.05) goal = null; }
+      else if (Math.hypot(vx, vy) > 0.015) { ry += vx; rx += vy; const d = Math.pow(0.935, dt * 60); vx *= d; vy *= d; }
+      else if (!RM && now >= resumeAt) { ry += 18 * dt; rx += (-20 + Math.sin(floatT * 0.55) * 7 - rx) * (1 - Math.exp(-2.2 * dt)); }
+    }
+    rx = Math.max(-90, Math.min(90, rx));
+    viewport.style.transform = `translate3d(0,${floatY.toFixed(2)}px,0)`; pivot.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
+    const h = (floatY + 10) / 20; shadow.style.transform = `scale(${(0.88 + h * 0.18).toFixed(3)})`; shadow.style.opacity = (0.58 + h * 0.34).toFixed(3);
+    shade(); requestAnimationFrame(loop);
+  }
+  const hold = ms => { resumeAt = performance.now() + ms; };
+  const go = i => { vx = vy = 0; goal = TARGET[i].slice(); hold(7000); };
+  tabs.forEach(b => b.onclick = () => go(+b.dataset.i));
+  const start = (x, y) => { dragging = true; goal = null; vx = vy = 0; lx = x; ly = y; viewport.classList.add('is-dragging'); };
+  const move = (x, y) => { if (!dragging) return; vx = (x - lx) * 0.42; vy = -(y - ly) * 0.42; ry += vx; rx += vy; lx = x; ly = y; };
+  const end = () => { if (!dragging) return; dragging = false; viewport.classList.remove('is-dragging'); hold(2400); };
+  viewport.addEventListener('pointerdown', e => { e.preventDefault(); viewport.setPointerCapture(e.pointerId); start(e.clientX, e.clientY); });
+  viewport.addEventListener('pointermove', e => move(e.clientX, e.clientY));
+  viewport.addEventListener('pointerup', end); viewport.addEventListener('pointercancel', end);
+  viewport.addEventListener('keydown', e => { const i = active < 0 ? 0 : active, nxt = { ArrowRight: [1, 2, 3, 0, 1, 1], ArrowLeft: [3, 0, 1, 2, 3, 3], ArrowUp: [5, 5, 5, 5, 0, 0], ArrowDown: [4, 4, 4, 4, 0, 0] }[e.key];
+    if (nxt) { e.preventDefault(); go(nxt[i]); } });
+  requestAnimationFrame(loop);
+
+  // ------------------------------------------------ drawer
+  const open = v => { document.body.classList.toggle('open', v); $('#drawer').setAttribute('aria-hidden', !v); if (v) $('#close').focus(); };
+  $('#ham').onclick = () => open(true); $('#close').onclick = () => open(false); $('#scrim').onclick = () => open(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+
+  applyLang(); load().catch(e => { console.error(e); });
+})();
+</script>
+</body>
+</html>
