@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "about": "Radar Data monitoring log written by scripts/radar_record.py (do not edit by hand).",
- "updated": "2026-11-30T01:46:16Z",
+ "updated": "2026-11-30T02:31:19Z",
  "lastCheck": {
-  "at": "2026-11-29T02:24:09Z",
-  "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/46215589882",
+  "at": "2026-11-30T02:31:19Z",
+  "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/46341311396",
   "changed": [],
   "failed": [],
   "simulated": false,
@@ -16,14 +16,14 @@
    "group": "gdp",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "cpi_2d_state": {
    "group": "cpi",
    "used": "2026-10",
    "dosm": "2026-10",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current",
    "updatedAt": "2026-11-22T23:32:56Z"
   },
@@ -31,7 +31,7 @@
    "group": "cpi",
    "used": "2026-10",
    "dosm": "2026-10",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current",
    "updatedAt": "2026-11-22T23:32:56Z"
   },
@@ -39,95 +39,123 @@
    "group": "lab",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "wages_state": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "wages_sector": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "wages_industry": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "wages_skill": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "wages_education": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "formal_wages_state": {
    "group": "wage",
    "used": "2026-06",
    "dosm": "2026-06",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "formal_wages_msic": {
    "group": "wage",
    "used": "2026-06",
    "dosm": "2026-06",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "formal_wages_band": {
    "group": "wage",
    "used": "2026-06",
    "dosm": "2026-06",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "productivity_annual": {
    "group": "prod",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "hies_state": {
    "group": "hies",
    "used": "2024",
    "dosm": "2024",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   },
   "hies_state_percentile": {
    "group": "hies",
    "used": "2024",
    "dosm": "2024",
-   "checkedAt": "2026-11-29T02:24:09Z",
+   "checkedAt": "2026-11-30T02:31:19Z",
+   "status": "current"
+  },
+  "productivity_qtr": {
+   "group": null,
+   "used": "2026-07",
+   "dosm": "2026-07",
+   "checkedAt": "2026-11-30T02:31:19Z",
+   "status": "current"
+  },
+  "productivity_state": {
+   "group": null,
+   "used": "2025",
+   "dosm": "2025",
+   "checkedAt": "2026-11-30T02:31:19Z",
+   "status": "current"
+  },
+  "productivity_annual_p14": {
+   "group": null,
+   "used": "2025",
+   "dosm": "2025",
+   "checkedAt": "2026-11-30T02:31:19Z",
+   "status": "current"
+  },
+  "lfs_qtr_state": {
+   "group": null,
+   "used": "2026-07",
+   "dosm": "2026-07",
+   "checkedAt": "2026-11-30T02:31:19Z",
+   "status": "current"
+  },
+  "lfs_month": {
+   "group": null,
+   "used": "2026-09",
+   "dosm": "2026-09",
+   "checkedAt": "2026-11-30T02:31:19Z",
    "status": "current"
   }
  },
  "watch": [
-  {
-   "id": "productivity_p14",
-   "name": "National labour productivity, 14 sub-sectors (CSV; codes special.01-14 have no names, so not used on the site yet)",
-   "url": "https://storage.dosm.gov.my/labour/productivity_annual_p14.csv",
-   "status": "ok",
-   "detail": "same as dosm/productivity_annual_p14.csv"
-  },
   {
    "id": "state_productivity",
    "name": "Produktiviti Buruh Negeri / State labour productivity workbook (Excel, source of website/data/snapshot.json and the PDF reports)",
@@ -604,6 +632,15 @@
    "url": "https://dash.cloudflare.com/?to=/4d012edaf65c76b52ac8d5ce8fe4395c/pages/view/sppeintelligence/5e1e742d-c337-4a5c-934a-6c72d98f8ada",
    "detail": "Cloudflare Pages: success",
    "ref": "main"
+  },
+  {
+   "id": "ee00bac75cc2",
+   "at": "2026-11-30T02:31:19Z",
+   "type": "check",
+   "level": "info",
+   "bm": "Semakan DOSM selesai: 0 data baharu, 0 gagal dicapai.",
+   "en": "DOSM check finished: 0 new, 0 unreachable.",
+   "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/46341311396"
   }
  ]
 }
