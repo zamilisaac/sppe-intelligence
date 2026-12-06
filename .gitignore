@@ -16,3 +16,6 @@ scripts/__pycache__/
 /library.png
 /mega*.png
 /shot-*.png
+
+# Summary written by tests/run-all.sh on every run (generated)
+/ops/qa/run-latest.md
