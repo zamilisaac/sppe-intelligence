@@ -1,4 +1,5 @@
 <!doctype html><html data-theme="light" style="color-scheme:light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<a class="skip-link" href="#dash" onclick="event.preventDefault();var m=document.getElementById('dash');m.focus();m.scrollIntoView();">Langkau ke kandungan</a>
 <title>SPPE Intelligence</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -316,7 +317,7 @@ select { background: var(--soft); border: 1px solid var(--line); border-radius: 
 .chart { width: 100%; min-height: 280px; position: relative; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
-.chart .ax { fill: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.chart .ax { fill: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .chart .ln { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .chart .ln.nat { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
 .chart .endlab { font-size: 12px; font-weight: 700; }
@@ -1008,7 +1009,7 @@ i.lv-new { background: #fef3f2; color: #b42318; } i.lv-pending { background: #ff
     <p id="empty-body"></p>
   </div>
 
-  <main id="dash" class="dash">
+  <main id="dash" class="dash" tabindex="-1">
     <div class="pg" id="pg-home" data-site hidden></div>
     <div class="pg" id="pg-prod" hidden>
     <div id="ph-prod"></div>
@@ -1184,7 +1185,8 @@ i.lv-new { background: #fef3f2; color: #b42318; } i.lv-pending { background: #ff
     </div>
   </main>
 
-  <footer class="foot-page">
+  <footer class="foot-page" id="foot-page">
+    <div class="ft-in"></div>
     <p><a class="fb-btn" id="fb-btn" hidden>✉ Maklum balas</a></p>
   </footer>
 </div>
@@ -4712,6 +4714,13 @@ const SITE = (() => {
         X('Tiada data gaji atau guna tenaga mengikut negeri × sektor; analisis sektor menggunakan KDNK dan produktiviti.', 'There is no state × sector data for wages or employment; sector analysis uses GDP and productivity.'),
         X('Tiada IHP atau pendapatan isi rumah peringkat nasional dalam fail; nilai nasional ini tidak dijumlahkan daripada negeri.', 'The files have no national CPI or household income; these national values are not summed from states.'),
         X('Data adalah tetap sehingga fail DOSM baharu dimuatkan.', 'Data stays fixed until new DOSM files are loaded.'),
+      ]))
+      + sec(X('5. Data antarabangsa (halaman Antarabangsa)', '5. International data (International page)'), li([
+        X('<b>Sumber</b>: Bank Dunia, World Development Indicators (KDNK setiap pekerja, KDNK per kapita, pengangguran, penyertaan) dan ILOSTAT (output setiap pekerja dan setiap jam). Disemak automatik setiap Isnin.', '<b>Sources</b>: World Bank World Development Indicators (GDP per person employed, GDP per capita, unemployment, participation) and ILOSTAT (output per worker and per hour). Checked automatically every Monday.'),
+        X('<b>Negara</b>: Malaysia, sembilan negara ASEAN lain dan United Kingdom.', '<b>Countries</b>: Malaysia, the nine other ASEAN countries and the United Kingdom.'),
+        X('<b>PPP (pariti kuasa beli)</b>: nilai dalam dolar antarabangsa pada harga malar, supaya negara dengan paras harga berbeza boleh dibandingkan. Angka ini <b>bukan</b> sama dengan angka ringgit DOSM.', '<b>PPP (purchasing power parity)</b>: values in constant international dollars, so countries with different price levels can be compared. These figures are <b>not</b> the same as DOSM ringgit figures.'),
+        X('Kadar pengangguran dan penyertaan ILO ialah anggaran model dan boleh berbeza sedikit daripada angka DOSM. Hanya tahun yang lengkap ditunjukkan; unjuran ILO tidak dipaparkan.', 'ILO unemployment and participation rates are modelled estimates and can differ slightly from DOSM. Only completed years are shown; ILO projections are not displayed.'),
+        X('Setiap kemas kini disahkan: negara yang hilang, nilai negatif, lonjakan melebihi 35% atau dua sumber berbeza melebihi 15% menahan penerbitan automatik.', 'Every update is validated: missing countries, negative values, jumps over 35% or the two sources differing by more than 15% stop automatic publishing.'),
       ]));
   }
 
@@ -4728,11 +4737,11 @@ const SITE = (() => {
     const pg = $('pg-' + page); if (!pg || pg.hidden) return;
     sortTables(pg); regionFilter(pg);
     pg.querySelectorAll('.card').forEach(card => {
-      if (card.querySelector(':scope > .ctools')) return;
+      const old = card.querySelector(':scope > .ctools'); if (old) { if (old.dataset.lang === S.lang) return; old.remove(); }
       const svg = card.querySelector('.chart > svg, .map > svg, #matrix > svg'), race = card.querySelector('.race'), t = cardTitle(card);
       if ((!svg && !race) || !t) return;
       const on = pins().some(f => f.t === t && f.h === BY_PG[page].h);
-      const bar = document.createElement('div'); bar.className = 'ctools';
+      const bar = document.createElement('div'); bar.className = 'ctools'; bar.dataset.lang = S.lang;
       bar.innerHTML = (svg ? `<button type="button" data-ct="png">⤓ ${esc(X('Muat turun carta', 'Download chart'))}</button>` : '') + `<button type="button" data-ct="data">☰ ${esc(X('Lihat data', 'View data'))}</button><button type="button" data-ct="pin" aria-pressed="${on}">${on ? '★' : '☆'} ${esc(X('Kegemaran', 'Favourite'))}</button>`;
       card.appendChild(bar);
     });
@@ -4797,8 +4806,11 @@ const SITE = (() => {
     const q = (v || '').trim().toLowerCase(); if (!q) return false;
     const st = STATES.find(s => [s.bm, s.en, sname(s.id), short(s.id)].some(n => n && n.toLowerCase() === q)) || STATES.find(s => [s.bm, s.en].some(n => n && n.toLowerCase().includes(q)));
     if (st) { S.sel = st.id; S.report = st.id; store.set('sppe-sel', st.id); if (location.hash === '#negeri') render(); else location.hash = 'negeri'; return true; }
+    const KW = [[/^kl$|kuala lumpur/, null, 'kl'], [/^(pdf|laporan negeri|state report)/, 'negeri'], [/singap|asean|thai|indones|vietnam|filipina|philippin|brunei|myanmar|kemboja|cambod|laos|\buk\b|united kingdom|britain|antarabangsa|international|bank dunia|world bank|\bilo\b|ppp/, 'antarabangsa'], [/pengangguran|unemploy|penyertaan|particip|tenaga buruh|labour force|guna tenaga|employ|pekerjaan|wanita|female/, 'labour-market'], [/gaji|upah|wage|salar|pendapatan|income/, 'wages'], [/kdnk|gdp|ekonomi|economy|sektor|sector/, 'gdp'], [/produktiviti|productiv|output|rmk/, 'productivity'], [/metodologi|method|sumber|source|definisi|definition/, 'metodologi'], [/laporan|report|word/, 'reports']];
+    for (const [re, h, st2] of KW) { if (!re.test(q)) continue; if (st2) { const s2 = STATES.find(x => x.id === st2 || [x.bm, x.en].some(n => n && /kuala lumpur/i.test(n))); if (s2) { S.sel = s2.id; S.report = s2.id; store.set('sppe-sel', s2.id); if (location.hash === '#negeri') render(); else location.hash = 'negeri'; return true; } continue; } location.hash = h; return true; }
     const pp = PAGES.find(p => [p.bm, p.en].some(n => n.toLowerCase() === q)) || PAGES.find(p => [p.bm, p.en].some(n => n.toLowerCase().includes(q)));
     if (pp) { location.hash = pp.h; return true; }
+    toast(X(`Tiada hasil untuk "${v.trim()}". Cuba nama negeri (cth. Selangor) atau topik: produktiviti, KDNK, gaji, pengangguran, Singapura.`, `No results for "${v.trim()}". Try a state name (e.g. Selangor) or a topic: productivity, GDP, wages, unemployment, Singapore.`));
     return false;
   }
 
@@ -4810,7 +4822,7 @@ const SITE = (() => {
 
   function intlPage() {
     const el = $('pg-intl');
-    el.innerHTML = `<div class="ph"><div><p class="ph-k">${esc(X('Penanda aras antarabangsa · ASEAN & United Kingdom', 'International benchmark · ASEAN & United Kingdom'))}</p><h2 class="ph-t">${esc(pname(BY_PG.intl) === 'Antarabangsa' ? 'Malaysia di Pentas Antarabangsa' : 'Malaysia on the International Stage')}</h2><p class="ph-d">${esc(X('Produktiviti dan pasaran buruh Malaysia berbanding sembilan negara ASEAN lain dan United Kingdom, daripada data rasmi Bank Dunia dan ILO yang dikemas kini automatik.', 'Malaysia\'s productivity and labour market against the nine other ASEAN countries and the United Kingdom, from official World Bank and ILO data updated automatically.'))}</p></div></div><div class="it-root"></div>`;
+    el.innerHTML = `<div class="ph"><div><p class="ph-k">${esc(X('Topik 6 · Penanda aras antarabangsa', 'Topic 6 · International benchmark'))}</p><h2 class="ph-t">${esc(pname(BY_PG.intl) === 'Antarabangsa' ? 'Malaysia di Pentas Antarabangsa' : 'Malaysia on the International Stage')}</h2><p class="ph-d">${esc(X('Produktiviti dan pasaran buruh Malaysia berbanding sembilan negara ASEAN lain dan United Kingdom, daripada data rasmi Bank Dunia dan ILO yang dikemas kini automatik.', 'Malaysia\'s productivity and labour market against the nine other ASEAN countries and the United Kingdom, from official World Bank and ILO data updated automatically.'))}</p><p class="ph-u" id="it-fresh">${esc(X('Sumber: Bank Dunia (WDI) dan ILOSTAT', 'Source: World Bank (WDI) and ILOSTAT'))} · <a href="#metodologi">${esc(X('Metodologi', 'Methodology'))}</a></p></div></div><div class="it-root"></div>`;
     if (typeof INTL !== 'undefined') INTL.mount(el.querySelector('.it-root'));
   }
   function radarPage() {
@@ -4968,6 +4980,7 @@ const SITE = (() => {
       if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
       if (e.key === 'ArrowUp') { e.preventDefault(); if (i <= 0) { megaSet(false); nav.querySelector('a[data-mega]').focus(); } else items[i - 1].focus(); }
     });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; [['nav-sheet', '.nav-topic'], ['kei-sheet', '[data-mega]'], ['acct-sheet', '#acct-btn']].forEach(([id, sel]) => { const sh = $(id); if (sh && !sh.hidden) { sh.hidden = true; const b = document.querySelector(sel); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } } }); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && MM.open) { megaSet(false); const t = nav.querySelector('a[data-mega]'); if (t) t.focus(); } });
     document.addEventListener('pointerdown', e => { if (MM.open && !e.target.closest('#mega') && !e.target.closest('a[data-mega]')) megaSet(false); });
     document.addEventListener('focusin', e => { if (MM.open && !e.target.closest('#mega') && !e.target.closest('a[data-mega]')) megaSet(false); });
@@ -4977,7 +4990,7 @@ const SITE = (() => {
   function chrome() {
     const curNav = (BY_PG[page] && BY_PG[page].parent) || page;
     const TOPICS = ['prod', 'gdp', 'wage', 'lab', 'intl'], SHORT = { home: ['Utama', 'Home'], state: ['Negeri', 'State'], intg: ['Kecerdasan', 'Insights'], radar: ['Radar', 'Radar'], reports: ['Laporan', 'Reports'] };
-    const navA = p => `<a href="#${p.h}"${TOPICS.includes(p.id) ? ' data-topic' : ''}${p.id === curNav ? ' aria-current="page"' : ''}${p.id === 'intg' ? ' data-mega aria-haspopup="true" aria-expanded="false" aria-controls="mega"' : ''}><span class="nl">${esc(pname(p))}${p.id === 'intg' ? '<svg class="mm-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' : ''}</span>${SHORT[p.id] ? `<span class="ns">${esc(X(...SHORT[p.id]))}</span>` : ''}</a>`;
+    const navA = p => `<a href="#${p.h}"${TOPICS.includes(p.id) ? ' data-topic' : ''}${p.id === curNav ? ' aria-current="page"' : ''}${p.id === 'intg' ? ' data-mega aria-haspopup="true" aria-expanded="false" aria-controls="mega"' : ''}><span class="nl">${esc(pname(p))}${p.id === 'radar' && !(window.SPPE_USER && window.SPPE_USER.name) ? `<svg class="nav-lock" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-label="${esc(X('Untuk staf MPC', 'For MPC staff'))}" role="img"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>` : ''}${p.id === 'intg' ? '<svg class="mm-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' : ''}</span>${SHORT[p.id] ? `<span class="ns">${esc(X(...SHORT[p.id]))}</span>` : ''}</a>`;
     const navP = PAGES.filter(p => p.nav !== false), onTopic = TOPICS.includes(curNav);
     $('nav').innerHTML = navP.map((p, i) => navA(p) + (p.id === 'state' ? `<button type="button" class="nav-topic${onTopic ? ' on' : ''}" aria-expanded="false" aria-controls="nav-sheet">${esc(X('Topik', 'Topics'))} ▴</button>` : '')).join('');
     if (typeof RADAR !== 'undefined') RADAR.bell();
@@ -5003,14 +5016,26 @@ const SITE = (() => {
     chrome();
     if (!S.snap || !AN) { const el = $('pg-' + page); if (el && el.hasAttribute('data-site') && !S.snapLoaded) el.innerHTML = `<div class="skel-row"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><div class="skel big"></div>`; return; }
     $('ph-prod').innerHTML = head(X('Topik 1', 'Topic 1'), pname(BY_PG.prod), X('Nilai yang dihasilkan oleh setiap pekerja dalam setahun, mengikut negeri dan sektor. Lebih tinggi bermakna setiap pekerja menghasilkan lebih banyak.', 'The value each worker produces in a year, by state and sector. Higher means each worker is producing more.'));
-    $('ph-reports').innerHTML = repTabs('reports') + head(X('Kecerdasan Ekonomi Bersepadu · Wawasan & Penerbitan', 'Integrated Economic Intelligence · Insights & Publications'), pname(BY_PG.reports), X('Pilih topik, penunjuk, negeri dan tahun. Laporan dijana sebagai fail Word yang boleh disunting, dalam gaya yang sama dengan laporan produktiviti asal. Laporan PDF produktiviti sedia ada boleh dimuat turun di halaman Produktiviti Buruh.', 'Choose topics, indicators, states and years. The report is generated as an editable Word file, in the same style as the original productivity report. The ready-made productivity PDF reports can be downloaded on the Labour Productivity page.'));
+    $('ph-reports').innerHTML = repTabs('reports') + head(X('Kecerdasan Ekonomi Bersepadu · Wawasan & Penerbitan', 'Integrated Economic Intelligence · Insights & Publications'), pname(BY_PG.reports), X('Pilih topik, penunjuk, negeri dan tahun. Laporan dijana sebagai fail Word yang boleh disunting, dalam gaya yang sama dengan laporan produktiviti asal. Laporan PDF produktiviti setiap negeri boleh dimuat turun di halaman Negeri: pilih negeri, kemudian tekan Muat turun laporan produktiviti (PDF).', 'Choose topics, indicators, states and years. The report is generated as an editable Word file, in the same style as the original productivity report. A ready-made productivity PDF report for each state can be downloaded on the State page: choose a state, then press Download productivity report (PDF).'));
     try { ({ home: homePage, gdp: gdpPage, wage: wagePage, lab: labPage, intg: intgPage, intl: intlPage, state: statePage, method: methodPage, cmp: comparePage, explore: k2Page('explore'), labx: makmalPage, build: k2Page('build'), sprof: sprofPage, radar: radarPage, sim: k2Page('sim'), saved: k2Page('saved') }[page] || (() => { }))(); }
     catch (err) { console.error('SITE render', err); const el = $('pg-' + page); if (el) el.innerHTML = `<div class="banner err">${esc(X('Halaman ini tidak dapat dipaparkan.', 'This page could not be displayed.'))}</div>`; }
     try { if (typeof SUKU !== 'undefined') SUKU.mount(page, $('pg-' + page)); } catch (err) { console.error('SUKU', err); }
     try { if (typeof HERO !== 'undefined') HERO.mount(page); } catch (err) { console.error('HERO', err); }
     try { afterRender(); } catch (err) { console.error('afterRender', err); }
+    try { footer(); } catch (err) { }
   }
-  function go() { const before = page; readHash(); if (page !== before) { if (before === 'home') stopHome(); stopTopic(true); renderAll(); try { window.scrollTo(0, 0); } catch (e) { } } }
+  const SCROLLS = {}; let navByClick = false;
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="#"]')) navByClick = true; }, true);
+  function footer() {
+    const sk = document.querySelector('.skip-link'); if (sk) sk.textContent = X('Langkau ke kandungan', 'Skip to content');
+    const f = document.querySelector('#foot-page .ft-in'); if (!f) return;
+    const upd = S.snap && S.snap.processedAt ? fmtTime(S.snap.processedAt) : '';
+    f.innerHTML = `<div class="ft-col"><b>SPPE Intelligence</b><span>${esc(X('Perbadanan Produktiviti Malaysia (MPC)', 'Malaysia Productivity Corporation (MPC)'))}</span><span>${esc(X('Statistik produktiviti, ekonomi dan pasaran buruh 14 negeri.', 'Productivity, economic and labour market statistics for 14 states.'))}</span></div>`
+      + `<div class="ft-col"><b>${esc(X('Sumber data', 'Data sources'))}</b><span>${esc(X('Jabatan Perangkaan Malaysia (DOSM) melalui OpenDOSM', 'Department of Statistics Malaysia (DOSM) via OpenDOSM'))}</span><span>${esc(X('Bank Dunia dan ILOSTAT (Antarabangsa)', 'World Bank and ILOSTAT (International)'))}</span>${upd ? `<span>${esc(X('Data DOSM dikemas kini: ', 'DOSM data updated: ') + upd)}</span>` : ''}</div>`
+      + `<div class="ft-col"><b>${esc(X('Pautan', 'Links'))}</b><a href="#metodologi">${esc(X('Metodologi & definisi', 'Methodology & definitions'))}</a><a href="#negeri">${esc(X('Laporan PDF negeri', 'State PDF reports'))}</a><a href="https://www.mpc.gov.my" target="_blank" rel="noopener">mpc.gov.my ↗</a><a href="https://open.dosm.gov.my" target="_blank" rel="noopener">OpenDOSM ↗</a></div>`
+      + `<p class="ft-c">© ${new Date().getFullYear()} ${esc(X('Perbadanan Produktiviti Malaysia. Angka rasmi tidak dianggarkan; nilai yang tiada ditunjukkan sebagai "Tiada data".', 'Malaysia Productivity Corporation. Official figures are never estimated; missing values are shown as "No data".'))}</p>`;
+  }
+  function go() { const before = page; SCROLLS[before] = window.scrollY; readHash(); if (page !== before) { if (before === 'home') stopHome(); stopTopic(true); renderAll(); const back = !navByClick && SCROLLS[page] != null; navByClick = false; try { window.scrollTo(0, back ? SCROLLS[page] : 0); } catch (e) { } if (back) setTimeout(() => { try { window.scrollTo(0, SCROLLS[page]); } catch (e) { } }, 350); if (!back) { const h = document.querySelector('#pg-' + page + ' .ph-t, #pg-' + page + ' h2'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { } } } } else navByClick = false; }
   function init() {
     window.SITE_drawLine = drawLine;
     readHash();

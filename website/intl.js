@@ -75,10 +75,10 @@ const INTL = (() => {
     const over = lab.length ? lab[lab.length - 1].y - (H - pb) : 0; if (over > 0) lab.forEach(l => { l.y -= over; });
     const LY = Object.fromEntries(lab.map(l => [l.c, l.y]));
     const lines = P.map(({ c, pts }) => { const l = pts[pts.length - 1];
-      return `<path d="M${pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L')}" fill="none" stroke="${COL[c] || '#888'}" stroke-width="${c === 'MYS' ? 3 : 2}" ${c === 'GBR' ? 'stroke-dasharray="6 4"' : ''} stroke-linejoin="round" stroke-linecap="round"/><circle cx="${l[0]}" cy="${l[1]}" r="${c === 'MYS' ? 4.5 : 3.5}" fill="${COL[c] || '#888'}"/><text x="${l[0] + 8}" y="${LY[c] + 4}" font-size="13" font-weight="${c === 'MYS' ? 800 : 600}" fill="${COL[c] || '#555'}">${esc(cname(c))}</text>`; }).join('');
+      return `<path d="M${pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L')}" fill="none" stroke="${COL[c] || '#888'}" stroke-width="${c === 'MYS' ? 3 : 2}" ${c === 'GBR' ? 'stroke-dasharray="6 4"' : ''} stroke-linejoin="round" stroke-linecap="round"/><circle cx="${l[0]}" cy="${l[1]}" r="${c === 'MYS' ? 4.5 : 3.5}" fill="${COL[c] || '#888'}"/><text x="${l[0] + 8}" y="${LY[c] + 4}" font-size="14" font-weight="${c === 'MYS' ? 800 : 600}" fill="${COL[c] || '#555'}">${esc(cname(c))}</text>`; }).join('');
     return `<article class="card it-trend"><div class="card-h"><div><h2>${esc(X('Trend ', 'Trend ') + y0 + '–' + y1 + ': ' + iname(k))}</h2><p class="sub">${esc(unit(k) + X(' · pilih negara di bawah untuk dibandingkan', ' · choose countries below to compare'))}</p></div></div>
-      <svg class="it-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(iname(k))}">${grid.map(g => `<line x1="${pl}" x2="${W - pr}" y1="${Y0(g)}" y2="${Y0(g)}" stroke="#ececef"/><text x="${pl - 8}" y="${Y0(g) + 4}" font-size="12" text-anchor="end" fill="#8a8a92">${esc(pack.indicators[k].unit === '%' ? nf(g, 1) + '%' : nf(g / 1000, 0) + 'k')}</text>`).join('')}
-      ${ys.filter((y, i) => i % 2 === (ys.length - 1) % 2).map(y => `<text x="${X0(y)}" y="${H - 8}" font-size="12" text-anchor="middle" fill="#8a8a92">${y}</text>`).join('')}${lines}</svg>
+      <svg class="it-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(iname(k))}">${grid.map(g => `<line x1="${pl}" x2="${W - pr}" y1="${Y0(g)}" y2="${Y0(g)}" stroke="#ececef"/><text x="${pl - 8}" y="${Y0(g) + 4}" font-size="15" text-anchor="end" fill="#5f5f68">${esc(pack.indicators[k].unit === '%' ? nf(g, 1) + '%' : nf(g / 1000, 0) + 'k')}</text>`).join('')}
+      ${ys.filter((y, i) => i % 2 === (ys.length - 1) % 2).map(y => `<text x="${X0(y)}" y="${H - 8}" font-size="15" text-anchor="middle" fill="#5f5f68">${y}</text>`).join('')}${lines}</svg>
       <div class="it-chips" role="group" aria-label="${esc(X('Negara', 'Countries'))}">${Object.keys(pack.countries).map(c => `<button type="button" data-itc="${c}" aria-pressed="${shown.includes(c)}"><i style="background:${COL[c]}"></i>${esc(cname(c))}</button>`).join('')}</div></article>`;
   }
 
@@ -114,6 +114,11 @@ const INTL = (() => {
       + `<section class="row r3">${ranking()}${trend()}</section>` + table() + method();
   }
 
+  function fresh() {
+    const f = document.getElementById('it-fresh'); if (!f || !pack) return;
+    const d = new Date(pack.fetchedAt), dt = isNaN(d) ? '' : d.toLocaleDateString(X('ms-MY', 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
+    f.innerHTML = esc(X('Data disemak: ', 'Data checked: ') + dt + X(` · Tahun terkini: ${pack.lastYear} · Sumber: Bank Dunia (WDI) dan ILOSTAT`, ` · Latest year: ${pack.lastYear} · Source: World Bank (WDI) and ILOSTAT`)) + ` · <a href="#metodologi">${esc(X('Metodologi', 'Methodology'))}</a>`;
+  }
   async function mount(el) {
     root = el;
     if (!wired) { wired = true; document.addEventListener('click', e => {
@@ -122,8 +127,8 @@ const INTL = (() => {
       const c = e.target.closest('[data-itc]'); if (c && root.contains(c)) { const k = c.dataset.itc; shown = shown.includes(k) ? shown.filter(x => x !== k) : [...shown, k]; if (!shown.length) shown = ['MYS']; render(); }
     }); }
     if (!pack) root.innerHTML = `<p class="sub">${esc(X('Memuatkan data antarabangsa…', 'Loading international data…'))}</p>`;
-    try { await load(); render(); }
-    catch (err) { root.innerHTML = `<div class="banner err">${esc(X('Data antarabangsa tidak dapat dimuatkan. Cuba lagi sebentar.', 'International data could not be loaded. Please try again shortly.'))}</div>`; }
+    try { await load(); render(); fresh(); }
+    catch (err) { pack = null; loading = null; root.innerHTML = `<div class="banner err">${esc(X('Data antarabangsa tidak dapat dimuatkan. Semak sambungan internet anda.', 'International data could not be loaded. Check your internet connection.'))} <button type="button" class="btn" data-itretry>${esc(X('Cuba lagi', 'Try again'))}</button></div>`; const b = root.querySelector('[data-itretry]'); if (b) b.addEventListener('click', () => mount(root)); }
   }
   return { mount };
 })();
