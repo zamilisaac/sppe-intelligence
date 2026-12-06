@@ -1,0 +1,68 @@
+# International benchmark data (Antarabangsa page): World Bank WDI + ILOSTAT, Malaysia, ASEAN and the UK.
+# Every Monday: fetch, validate, and if the data changed open a pull request on an intl-update/YYYY-MM-DD branch.
+#   PASS  -> merged automatically (same approver decision as DOSM data, 2026-11-24), Cloudflare Pages publishes it
+#   WARN  -> pull request held for a person to review
+#   FAIL  -> nothing is written; the run fails so it shows up in Actions
+# Never pushes to main directly.
+name: Weekly international data check
+
+on:
+  schedule:
+    - cron: "41 2 * * 1"   # Mondays 10:41 Malaysia time (02:41 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: intl-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      AUTO_PUBLISH: "true"
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: main
+
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and validate (World Bank + ILOSTAT)
+        id: fetch
+        run: |
+          set +e
+          python3 scripts/intl_fetch.py --out website/data/intl.json --check | tee fetch.log
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" = "1" ]; then echo "::error::International data failed validation; nothing written"; exit 1; fi
+          exit 0
+
+      - name: Validation rule tests
+        run: python3 scripts/test_intl.py -v
+
+      - name: Open the pull request and publish when clean
+        if: steps.fetch.outputs.changed == 'true'
+        run: |
+          DATE=$(date -u +%Y-%m-%d); BR="intl-update/$DATE"
+          git config user.name "intl-automation"; git config user.email "intl-automation@users.noreply.github.com"
+          git checkout -b "$BR"
+          git add website/data/intl.json
+          git commit -m "International data update $DATE (World Bank + ILOSTAT): ${{ steps.fetch.outputs.status }}"
+          git push --force origin "$BR"
+          BODY=$(printf 'Automated international data update (Antarabangsa page).\n\nValidation: **%s**\n\n```\n%s\n```\n\nPASS is merged automatically; WARN waits for a person.' "${{ steps.fetch.outputs.status }}" "$(tail -n 30 fetch.log)")
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="International data update $DATE" -f head="$BR" -f base=main -f body="$BODY" --jq .number 2>/dev/null || gh pr list --head "$BR" --json number --jq '.[0].number')
+          echo "pull request #$PR"
+          if [ "$AUTO_PUBLISH" = "true" ] && [ "${{ steps.fetch.outputs.status }}" = "PASS" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=merge -f commit_title="Publish international data automatically (PR #$PR)" --jq .sha
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="Diterbitkan automatik: pengesahan PASS. Cloudflare Pages menerbitkannya dalam beberapa minit."
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="Terbit automatik DITAHAN: pengesahan ${{ steps.fetch.outputs.status }}. Sila semak amaran dalam penerangan PR."
+          fi

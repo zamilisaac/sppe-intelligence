@@ -37,7 +37,7 @@ run_node() { # suite file
   [ "$rc" -eq 0 ] && [ "$f2" -gt 0 ] && rc=1
   record "$n" "$p" "$f2" "$k" $((SECONDS-t0)) "$rc" "$LOG/$n.out"
 }
-for f in tests/engine-lab.js tests/k2-e2e.js tests/mega-menu.js tests/profil.js tests/radar.js tests/suku.js tests/welcome.js tests/middleware.mjs; do [ -f "$f" ] && run_node "$f"; done
+for f in tests/engine-lab.js tests/k2-e2e.js tests/mega-menu.js tests/profil.js tests/radar.js tests/suku.js tests/welcome.js tests/intl.js tests/middleware.mjs; do [ -f "$f" ] && run_node "$f"; done
 
 # Agent company configuration (BRIEF, roster, agent files, prompts)
 t0=$SECONDS; python3 scripts/check_agents.py >"$LOG/agents.out" 2>&1; rc=$?
@@ -47,6 +47,10 @@ record "konfigurasi ejen" "$(grep -c '^PASS' "$LOG/agents.out")" "$(grep -c '^FA
 t0=$SECONDS; timeout 600 python3 scripts/test_dosm_pipeline.py -v >"$LOG/py.out" 2>&1; rc=$?
 p=$(grep -cE '\.\.\. ok$' "$LOG/py.out"); f=$(grep -cE '\.\.\. (FAIL|ERROR)$' "$LOG/py.out")
 record "dosm-pipeline (python)" "$p" "$f" 0 $((SECONDS-t0)) "$rc" "$LOG/py.out"
+
+# International data (Python unittest, no network)
+t0=$SECONDS; timeout 120 python3 scripts/test_intl.py -v >"$LOG/intl.out" 2>&1; rc=$?
+record "data antarabangsa (python)" "$(grep -cE '\.\.\. ok$' "$LOG/intl.out")" "$(grep -cE '\.\.\. (FAIL|ERROR)$' "$LOG/intl.out")" 0 $((SECONDS-t0)) "$rc" "$LOG/intl.out"
 
 # Live site: public pages open to everyone, staff tools (Radar Data) behind the Microsoft login
 t0=$SECONDS; L="$LOG/live.out"; lp=0; lf=0

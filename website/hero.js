@@ -241,7 +241,7 @@ const HERO = (() => {
   function navH() { const n = $i('nav'); if (n) document.documentElement.style.setProperty('--navh', Math.round(n.getBoundingClientRect().height) + 'px'); }
   addEventListener('resize', navH);
   // highlight the numbers that matter in findings and explanations: rises green, falls red, ringgit bold
-  const NUM = /([+−-]\d[\d.,]*\s?(?:%|mata %|mata peratus|mp|percentage points|pp)?)|(RM\s?[\d.,]+(?:\s?(?:bilion|trilion|juta|billion|trillion|million|sebulan|a month))?)|(\d+(?:\.\d+)?\s?(?:kali ganda|times))|(\b\d+(?:\.\d+)?%)/g;
+  const NUM = /((?<![A-Za-z0-9])[+−-]\d[\d.,]*\s?(?:%|mata %|mata peratus|mp|percentage points|pp)?)|(RM\s?[\d.,]+(?:\s?(?:bilion|trilion|juta|billion|trillion|million|sebulan|a month))?)|(\d+(?:\.\d+)?\s?(?:kali ganda|times))|(\b\d+(?:\.\d+)?%)/g;
   const LOWER_IS_BETTER = /penganggur|unemploy|jurang|gap|inflasi|inflation/i;
   function highlight() {
     document.querySelectorAll('.pg:not([hidden]) .sq-find li, .pg:not([hidden]) .sq-mean, .pg:not([hidden]) .mean, .pg:not([hidden]) .yr-cap').forEach(box => {
