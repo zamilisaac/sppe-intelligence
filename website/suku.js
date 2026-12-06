@@ -228,3 +228,5 @@ const SUKU = (() => {
   }
   return { mount };
 })();
+// the page may have rendered before this file loaded (slow networks): mount the current page now
+(() => { const pg = document.querySelector('.pg[id^="pg-"]:not([hidden])'); if (pg && pg.children.length) SUKU.mount(pg.id.slice(3), pg); })();

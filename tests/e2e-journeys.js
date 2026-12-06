@@ -7,7 +7,7 @@ const B = process.env.E2E_BASE || 'https://sppeintelligence.pages.dev';
 const OUT = process.argv[2]; fs.mkdirSync(OUT, { recursive: true });
 const log = [], issues = [];
 const step = (name, ok, note = '') => { log.push(`${ok ? 'PASS' : 'FAIL'} ${name}${note ? '  (' + note + ')' : ''}`); if (!ok) issues.push(`${name}${note ? ' — ' + note : ''}`); console.log(log[log.length - 1]); };
-const PAGES = [['home', 'Utama'], ['negeri', 'Negeri'], ['productivity', 'Produktiviti Buruh'], ['gdp', 'KDNK & Struktur Ekonomi'], ['wages', 'Gaji & Upah'], ['labour', 'Pasaran Buruh'],
+const PAGES = [['home', 'Utama'], ['negeri', 'Negeri'], ['productivity', 'Produktiviti Buruh'], ['gdp', 'KDNK'], ['wages', 'Gaji & Upah'], ['labour', 'Pasaran Buruh'],
   ['integrated', 'Analisis Bersepadu'], ['teroka', 'Teroka Data'], ['banding', 'Banding Negeri'], ['simulasi', 'Simulasi Produktiviti'], ['makmal', 'Makmal Produktiviti'],
   ['bina-laporan', 'Studio Analitik'], ['profil-strategik', 'Profil Strategik Negeri'], ['reports', 'Koleksi Wawasan'], ['tersimpan', 'Pustaka Saya'], ['metodologi', 'Metodologi'], ['radar-data', 'Radar Data']];
 

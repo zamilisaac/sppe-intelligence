@@ -31,7 +31,7 @@ export async function onRequest(context) {
   const staff = isStaffPath(url.pathname);
   if (!cfg.ok) {
     // Login is not configured: the public site still works, staff tools stay closed.
-    return staff ? page(setupPage(cfg.missing), 503) : next();
+    return staff ? page(setupPage(cfg.missing), 503) : withHeaders(await next(), cacheFor(url.pathname, false));
   }
 
   switch (url.pathname) {
@@ -52,10 +52,7 @@ export async function onRequest(context) {
     return new Response("Login required", { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   if (!user) {
-    const res = await next();
-    const headers = new Headers(res.headers);
-    headers.set("Cache-Control", "no-cache");
-    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+    return withHeaders(await next(), cacheFor(url.pathname, false));
   }
 
   context.data.user = user; // read by functions/api/radar.js
@@ -63,9 +60,7 @@ export async function onRequest(context) {
   const isAdmin = !!(user.email && admins.includes(String(user.email).toLowerCase()));
   const res = await next();
   const type = res.headers.get("Content-Type") || "";
-  const headers = new Headers(res.headers);
-  headers.set("Cache-Control", "private, no-store");
-  const out = new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  const out = withHeaders(res, type.includes("text/html") || url.pathname.startsWith("/api/") ? "private, no-store" : cacheFor(url.pathname, true));
   if (!type.includes("text/html")) return out;
   return new HTMLRewriter()
     .on("head", { element: (el) => el.append(userScript(user, isAdmin), { html: true }) })
@@ -230,8 +225,43 @@ function decodeJwt(jwt) {
   }
 }
 
+// Only same-site paths. Browsers treat "\\" like "/" and drop tabs and newlines, so "/\\evil.example" or "/<TAB>/evil.example"
+// would leave the site; reject them and confirm the parsed origin stays the same.
 function safeReturn(r) {
-  return r && r.startsWith("/") && !r.startsWith("//") && !r.startsWith("/auth/") ? r : "/";
+  if (!r || typeof r !== "string" || !r.startsWith("/") || r.startsWith("//") || r.startsWith("/auth/")) return "/";
+  if (/[\\\u0000-\u001f\u007f]/.test(r)) return "/";
+  try {
+    const base = "https://site.invalid";
+    const u = new URL(r, base);
+    if (u.origin !== base) return "/";
+    return u.pathname + u.search + u.hash;
+  } catch {
+    return "/";
+  }
+}
+
+// Cache rules: versioned libraries, images and fonts can be kept a week; PDFs a day; HTML and data are checked every visit.
+function cacheFor(path, signedIn) {
+  const scope = signedIn ? "private" : "public";
+  if (/^\/(lib|assets)\//.test(path) || /\.(png|svg|ico|woff2?|webmanifest)$/.test(path)) return scope + ", max-age=604800";
+  if (/^\/reports\/.+\.pdf$/.test(path)) return scope + ", max-age=86400";
+  return signedIn ? "private, no-cache" : "no-cache";
+}
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Strict-Transport-Security": "max-age=31536000",
+  "X-Frame-Options": "SAMEORIGIN",
+  "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://login.microsoftonline.com",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+};
+
+function withHeaders(res, cache) {
+  const headers = new Headers(res.headers);
+  if (cache) headers.set("Cache-Control", cache);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 function getCookie(request, name) {

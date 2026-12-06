@@ -16,7 +16,7 @@ const HERO = (() => {
   const T = {
     bm: { eyebrow: 'Data rasmi DOSM · Analitik negeri', h1: 'Data Yang Menggerakkan', words: ['Produktiviti', 'Negeri', 'Ekonomi', 'Masa Depan'],
       lead: 'Produktiviti, KDNK, gaji dan pasaran buruh bagi 14 negeri, terus daripada data rasmi Jabatan Perangkaan Malaysia dan dikemas kini sebaik data baharu diterbitkan.',
-      b1: 'Teroka Data', b2: 'Lihat Ringkasan', src: 'Sumber rasmi: Jabatan Perangkaan Malaysia (DOSM)', upd: 'Dikemas kini', hint: 'Seret kiub atau klik tab untuk meneroka metrik utama',
+      b1: 'Teroka Data', b2: 'Lihat Ringkasan', src: 'Sumber rasmi: Jabatan Perangkaan Malaysia (DOSM)', upd: 'Data terkini', hint: 'Seret kiub atau klik tab untuk meneroka metrik utama',
       months: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'], qn: ['ST1', 'ST2', 'ST3', 'ST4'], tb: ['Produktiviti', 'KDNK', 'Peta', 'Gaji', 'Buruh', 'Radar'], yoy: 'tahunan',
       k0: y => `Produktiviti buruh ${y}`, u0: 'Nilai ditambah / pekerja', f0: (s, g) => `${s} tumbuh terpantas <b style="color:#ffd000">(${g})</b>`,
       k1: y => `KDNK nasional ${y}`, l1: 'Keluaran Dalam Negeri Kasar', tri: 'Trilion', of: 'KDNK negeri', oth: 'Lain-lain', f1: 'Enjin utama ekonomi negara',
@@ -26,7 +26,7 @@ const HERO = (() => {
       k5: 'Radar Data MPC', f5: d => `Kemas kini: ${d}`, cube: 'Metrik utama Malaysia', latest: d => `Data terkini · ${d}`, fastT: 'Tumbuh terpantas', bestT: y => `Produktiviti tertinggi ${y}`, tickerL: 'Angka utama terkini' },
     en: { eyebrow: 'Official DOSM data · State analytics', h1: 'Data That Moves', words: ['Productivity', 'States', 'the Economy', 'the Future'],
       lead: 'Productivity, GDP, wages and the labour market for 14 states, straight from official Department of Statistics Malaysia data and updated as soon as new data is published.',
-      b1: 'Explore the Data', b2: 'See the Overview', src: 'Official source: Department of Statistics Malaysia (DOSM)', upd: 'Updated', hint: 'Drag the cube or click a tab to explore the headline figures',
+      b1: 'Explore the Data', b2: 'See the Overview', src: 'Official source: Department of Statistics Malaysia (DOSM)', upd: 'Latest data', hint: 'Drag the cube or click a tab to explore the headline figures',
       months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], qn: ['Q1', 'Q2', 'Q3', 'Q4'], tb: ['Productivity', 'GDP', 'Map', 'Wages', 'Labour', 'Radar'], yoy: 'YoY',
       k0: y => `Labour productivity ${y}`, u0: 'Value added / worker', f0: (s, g) => `${s} grew fastest <b style="color:#ffd000">(${g})</b>`,
       k1: y => `National GDP ${y}`, l1: 'Gross Domestic Product', tri: 'Trillion', of: 'of state GDP', oth: 'Others', f1: 'The main engines of the economy',
@@ -129,7 +129,7 @@ const HERO = (() => {
     const set = (id, v, html) => { const e = $i(id); if (e) e[html ? 'innerHTML' : 'textContent'] = v; };
     const mo = s => { const [y, mm] = s.split('-'); return t.months[+mm - 1] + ' ' + y; }, qq = s => { const [y, mm] = s.split('-'); return t.qn[Math.floor((+mm - 1) / 3)] + ' ' + y; };
     const dt = new Date(d.upd), ud = isNaN(dt) ? '' : dt.getDate() + ' ' + t.months[dt.getMonth()] + ' ' + dt.getFullYear();
-    set('hx-eyebrow', t.eyebrow); set('hx-h1', t.h1); set('hx-lead', t.lead); set('hx-b1', t.b1); set('hx-by', d.Y); set('hx-b2', t.b2); set('hx-src', t.src); set('hx-upd', ud ? t.upd + ': ' + ud : ''); set('hx-hint', t.hint);
+    set('hx-eyebrow', t.eyebrow); set('hx-h1', t.h1); set('hx-lead', t.lead); set('hx-b1', t.b1); set('hx-by', d.Y); set('hx-b2', t.b2); set('hx-src', t.src); set('hx-upd', d.mDate ? t.upd + ': ' + mo(d.mDate) : (ud ? t.upd + ': ' + ud : '')); set('hx-hint', t.hint);
     $i('hx-vp').setAttribute('aria-label', t.cube);
     document.querySelectorAll('#hx [data-hx]').forEach((b, i) => { b.textContent = t.tb[i]; });
     set('hx-c0k', t.k0(d.Y)); set('hx-c0b', 'DOSM ' + d.Y); set('hx-c0v', 'RM' + nf(d.lp)); set('hx-c0g', (d.lpG >= 0 ? '▲ ' : '▼ ') + pc(d.lpG) + ' ' + t.yoy); set('hx-c0u', t.u0); set('hx-c0f', t.f0(d.fast.n, pc(d.fast.g)), 1);
@@ -197,7 +197,7 @@ const HERO = (() => {
     if (bi !== active) { active = bi; tabs.forEach((b, k) => b.setAttribute('aria-selected', k === bi)); }
   }
   function loop(now) {
-    raf = 0; const hx = $i('hx'); if (!hx || hx.hidden) return;
+    raf = 0; const hx = $i('hx'); if (!hx || hx.hidden || offScreen) return;
     const dt = Math.min(0.05, ((now - (lastT || now)) / 1000)); lastT = now; floatT += dt * 1.9; const floatY = RM() ? 0 : Math.sin(floatT) * 9;
     if (!dragging) {
       if (goal) { const k = 1 - Math.exp(-7 * dt); rx += (goal[0] - rx) * k; ry += wrap(goal[1] - ry) * k; if (Math.abs(goal[0] - rx) < 0.05 && Math.abs(wrap(goal[1] - ry)) < 0.05) goal = null; }
@@ -209,7 +209,14 @@ const HERO = (() => {
     const h = (floatY + 9) / 18, sh = $i('hx-shadow'); sh.style.transform = `scale(${(0.88 + h * 0.18).toFixed(3)})`; sh.style.opacity = (0.58 + h * 0.34).toFixed(3);
     shade(); raf = requestAnimationFrame(loop);
   }
-  const start = () => { if (!raf) { lastT = 0; raf = requestAnimationFrame(loop); } };
+  // pause the cube when it is scrolled out of view or the tab is hidden; resume when it comes back
+  let offScreen = false, hxIO = null;
+  function watch() {
+    const hx = $i('hx'); if (!hx || hxIO || !('IntersectionObserver' in window)) return;
+    hxIO = new IntersectionObserver(es => { offScreen = !es[0].isIntersecting || document.hidden; if (!offScreen) start(); }); hxIO.observe(hx);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { offScreen = true; return; } const r = hx.getBoundingClientRect(); offScreen = r.bottom < 0 || r.top > innerHeight; if (!offScreen) start(); });
+  }
+  const start = () => { watch(); if (!raf && !offScreen) { lastT = 0; raf = requestAnimationFrame(loop); } };
   const hold = ms => { resumeAt = performance.now() + ms; };
   const go = i => { vx = vy = 0; goal = TARGET[i].slice(); hold(7000); start(); };
 
@@ -287,3 +294,5 @@ const HERO = (() => {
   addEventListener('scroll', () => document.documentElement.classList.toggle('is-scrolled', scrollY > 8), { passive: true });
   return { mount };
 })();
+// the page may have rendered before this file loaded (slow networks): mount the current page now
+(() => { const pg = document.querySelector('.pg[id^="pg-"]:not([hidden])'); if (pg && pg.children.length && !document.getElementById('hx')) HERO.mount(pg.id.slice(3)); })();

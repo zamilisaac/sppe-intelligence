@@ -62,5 +62,18 @@ const ok = (n, c, x = '') => console.log((c ? 'PASS' : 'FAIL') + ' ' + n + (x !=
   const small = await m.$$eval('#ticks button, #lang-en', l => l.filter(e => e.offsetParent && e.getBoundingClientRect().height < 38).length);
   ok('phone: year and language buttons at least 38px tall', small === 0, small);
   ok('phone: no sideways scroll', !(await m.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+  // slow network: hero.js, suku.js and intl.js arrive after the page has drawn, yet still show up
+  const sl = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); sl.on('pageerror', e => errs.push(e.message));
+  await sl.route(/\/(hero|suku|intl)\.js$/, async r => { await new Promise(z => setTimeout(z, 3000)); r.continue(); });
+  await sl.goto(B + '/'); await sl.waitForTimeout(6000);
+  ok('slow scripts: home hero still appears', await sl.evaluate(() => !!document.getElementById('hx') && !document.getElementById('hx').hidden));
+  await sl.goto(B + '/#antarabangsa'); await sl.reload(); await sl.waitForTimeout(7000);
+  ok('slow scripts: Antarabangsa still fills in', (await sl.$$('.it-bar')).length === 11);
+  await sl.goto(B + '/#productivity'); await sl.reload(); await sl.waitForTimeout(7000);
+  ok('slow scripts: quarterly block still appears on Produktiviti', !!(await sl.$('#pg-prod .sq-root')));
+  const asof = await sl.$eval('#pg-prod .ph-asof', e => e.textContent);
+  ok('page shows the latest data period from the manifest', /Data terkini: 20\d\d.*ST\d 20\d\d/.test(asof), asof);
+  const pause = await sl.evaluate(async () => { location.hash = ''; await new Promise(z => setTimeout(z, 1500)); scrollTo(0, 4000); await new Promise(z => setTimeout(z, 800)); const el = document.getElementById('hx-pivot'); const a = el.style.transform; await new Promise(z => setTimeout(z, 700)); return a === el.style.transform; });
+  ok('cube animation pauses when scrolled out of view', pause);
   ok('no page errors', !errs.length, errs.join(' | ')); await b.close();
 })();

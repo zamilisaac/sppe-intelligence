@@ -132,3 +132,5 @@ const INTL = (() => {
   }
   return { mount };
 })();
+// the page may have rendered before this file loaded (slow networks): mount it now
+(() => { const r = document.querySelector('#pg-intl:not([hidden]) .it-root'); if (r && !r.children.length) INTL.mount(r); })();
