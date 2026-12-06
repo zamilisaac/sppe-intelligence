@@ -58,6 +58,13 @@ def write_csv(p, cols, rows):
         w.writerows(rows)
 
 
+def next_month(d):
+    """'2026-06-01' -> '2026-07-01' (same rule as check_dosm.simulate)."""
+    y, m = int(d[:4]), int(d[5:7])
+    y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return f'{y:04d}-{m:02d}-01'
+
+
 class RoundTrip(unittest.TestCase):
     """build_site_data.py is faithful to the pack committed before this automation existed."""
 
@@ -121,6 +128,10 @@ class Validation(unittest.TestCase):
         self.old = os.path.join(ROOT, 'dosm', 'formal_wages_state.csv')
         self.cols, self.rows = read_csv(self.old)
         self.new = os.path.join(self.t, 'formal_wages_state.csv')
+        # dates come from the data, so the tests keep working after each real DOSM release
+        self.top = max(r['date'] for r in self.rows)
+        self.nxt = next_month(self.top)
+        self.n_top = sum(1 for r in self.rows if r['date'] == self.top)
 
     def tearDown(self):
         shutil.rmtree(self.t)
@@ -130,8 +141,7 @@ class Validation(unittest.TestCase):
         return V.validate(name, self.old, self.new)
 
     def appended(self):
-        top = max(r['date'] for r in self.rows)
-        return self.rows + [dict(r, date='2026-07-01') for r in self.rows if r['date'] == top]
+        return self.rows + [dict(r, date=self.nxt) for r in self.rows if r['date'] == self.top]
 
     def failed(self, res):
         return [c for c, s, _ in res['checks'] if s == 'FAIL']
@@ -139,8 +149,8 @@ class Validation(unittest.TestCase):
     def test_new_month_passes(self):
         res = self.run_v(self.cols, self.appended())
         self.assertEqual(res['status'], 'PASS', res)
-        self.assertIn('Rows: 17 added, 0 removed, 935 total', res['diff'][0])
-        self.assertTrue(any('2026-07' in d for d in res['diff']))
+        self.assertIn(f'Rows: {self.n_top} added, 0 removed, {len(self.rows) + self.n_top} total', res['diff'][0])
+        self.assertTrue(any(self.nxt[:7] in d for d in res['diff']))
 
     def test_dropped_column_fails(self):
         res = self.run_v([c for c in self.cols if c != 'wages_median'], self.appended())
@@ -152,11 +162,11 @@ class Validation(unittest.TestCase):
         self.assertIn('dates parse', self.failed(self.run_v(self.cols, rows)))
 
     def test_older_newest_date_fails(self):
-        rows = [r for r in self.rows if r['date'] < '2026-06-01']
+        rows = [r for r in self.rows if r['date'] < self.top]
         self.assertIn('newest date not older', self.failed(self.run_v(self.cols, rows)))
 
     def test_rows_down_more_than_5pct_fails(self):
-        rows = self.rows[: int(len(self.rows) * 0.9)] + [r for r in self.rows if r['date'] == '2026-06-01']
+        rows = self.rows[: int(len(self.rows) * 0.9)] + [r for r in self.rows if r['date'] == self.top]
         self.assertIn('row count', self.failed(self.run_v(self.cols, rows)))
 
     def test_vanished_state_fails(self):
@@ -193,7 +203,7 @@ class Validation(unittest.TestCase):
         good = self.run_v(self.cols, self.appended())
         overall, md = V.report({'formal_wages_state': good, 'x': {'status': 'FAIL', 'checks': [('required columns', 'FAIL', 'missing: a')], 'diff': []}})
         self.assertEqual(overall, 'FAIL')
-        self.assertIn('| `formal_wages_state` | PASS | 2026-06 -> **2026-07** |', md)
+        self.assertIn(f'| `formal_wages_state` | PASS | {self.top[:7]} -> **{self.nxt[:7]}** |', md)
 
     def test_cli_exit_codes(self):
         write_csv(self.new, [c for c in self.cols if c != 'employees'], self.appended())
@@ -227,10 +237,11 @@ class EndToEndOffline(unittest.TestCase):
             html1 = open(os.path.join(t, 'website', 'index.html'), encoding='utf-8').read()
             self.assertNotEqual(html0, html1)
             self.assertEqual(B.strip_packs(html0), B.strip_packs(html1))
+            want = next_month(max(r['date'] for r in read_csv(os.path.join(old, 'formal_wages_state.csv'))[1]))[:7]
             man = json.load(open(os.path.join(t, 'website', 'data', 'data-manifest.json')))
-            self.assertEqual(man['asOf']['formal_wages_state'], '2026-07')
+            self.assertEqual(man['asOf']['formal_wages_state'], want)
             k3 = json.loads(re.search(r'id="k3-data">(.*?)</script>', html1, re.S).group(1))
-            self.assertEqual(k3['formal']['dates'][-1], '2026-07')
+            self.assertEqual(k3['formal']['dates'][-1], want)
         finally:
             shutil.rmtree(t)
 

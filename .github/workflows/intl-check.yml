@@ -52,7 +52,7 @@ jobs:
         if: steps.fetch.outputs.changed == 'true'
         run: |
           DATE=$(date -u +%Y-%m-%d); BR="intl-update/$DATE"
-          git config user.name "intl-automation"; git config user.email "intl-automation@users.noreply.github.com"
+          git config user.name "intl-automation"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"   # attributed to GitHub Actions, like the DOSM automation
           git checkout -b "$BR"
           git add website/data/intl.json
           git commit -m "International data update $DATE (World Bank + ILOSTAT): ${{ steps.fetch.outputs.status }}"
@@ -61,8 +61,14 @@ jobs:
           PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="International data update $DATE" -f head="$BR" -f base=main -f body="$BODY" --jq .number 2>/dev/null || gh pr list --head "$BR" --json number --jq '.[0].number')
           echo "pull request #$PR"
           if [ "$AUTO_PUBLISH" = "true" ] && [ "${{ steps.fetch.outputs.status }}" = "PASS" ]; then
-            gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=merge -f commit_title="Publish international data automatically (PR #$PR)" --jq .sha
-            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="Diterbitkan automatik: pengesahan PASS. Cloudflare Pages menerbitkannya dalam beberapa minit."
+            SHA=$(gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=merge -f commit_title="Publish international data automatically (PR #$PR)" --jq .sha || true)
+            if [ -z "$SHA" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="Terbit automatik DITAHAN: GitHub menolak merge (peraturan cawangan main). Sila merge PR ini secara manual."
+              echo "::error::Merge refused for PR #$PR; it waits for a person"; exit 1
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="Diterbitkan automatik: pengesahan PASS. Commit $SHA. Cloudflare Pages menerbitkannya dalam beberapa minit."
+            # a merge made with the workflow token does not start push workflows, so start the deploy report by hand
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/dosm-deploy.yml/dispatches" -f ref=main -f "inputs[sha]=$SHA" || true
           else
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="Terbit automatik DITAHAN: pengesahan ${{ steps.fetch.outputs.status }}. Sila semak amaran dalam penerangan PR."
           fi
