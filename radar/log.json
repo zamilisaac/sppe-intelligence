@@ -1,29 +1,31 @@
 {
  "schema": 1,
  "about": "Radar Data monitoring log written by scripts/radar_record.py (do not edit by hand).",
- "updated": "2026-12-11T03:02:35Z",
+ "updated": "2026-12-11T05:58:06Z",
  "lastCheck": {
-  "at": "2026-12-11T03:02:35Z",
-  "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/48702733385",
-  "changed": [],
+  "at": "2026-12-11T05:58:06Z",
+  "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/48724343036",
+  "changed": [
+   "lfs_month"
+  ],
   "failed": [],
   "simulated": false,
-  "validation": null,
-  "pr": null
+  "validation": "PASS",
+  "pr": "https://github.com/zamilisaac/sppe-intelligence/pull/20"
  },
  "datasets": {
   "gdp_state_real_supply": {
    "group": "gdp",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "cpi_2d_state": {
    "group": "cpi",
    "used": "2026-10",
    "dosm": "2026-10",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current",
    "updatedAt": "2026-11-22T23:32:56Z"
   },
@@ -31,7 +33,7 @@
    "group": "cpi",
    "used": "2026-10",
    "dosm": "2026-10",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current",
    "updatedAt": "2026-11-22T23:32:56Z"
   },
@@ -39,120 +41,120 @@
    "group": "lab",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "wages_state": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "wages_sector": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "wages_industry": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "wages_skill": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "wages_education": {
    "group": "wage",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "formal_wages_state": {
    "group": "wage",
    "used": "2026-06",
    "dosm": "2026-06",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "formal_wages_msic": {
    "group": "wage",
    "used": "2026-06",
    "dosm": "2026-06",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "formal_wages_band": {
    "group": "wage",
    "used": "2026-06",
    "dosm": "2026-06",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "productivity_annual": {
    "group": "prod",
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "hies_state": {
    "group": "hies",
    "used": "2024",
    "dosm": "2024",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "hies_state_percentile": {
    "group": "hies",
    "used": "2024",
    "dosm": "2024",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "productivity_qtr": {
    "group": null,
    "used": "2026-07",
    "dosm": "2026-07",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "productivity_state": {
    "group": null,
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "productivity_annual_p14": {
    "group": null,
    "used": "2025",
    "dosm": "2025",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "lfs_qtr_state": {
    "group": null,
    "used": "2026-07",
    "dosm": "2026-07",
-   "checkedAt": "2026-12-11T03:02:35Z",
+   "checkedAt": "2026-12-11T05:58:06Z",
    "status": "current"
   },
   "lfs_month": {
    "group": null,
-   "used": "2026-09",
-   "dosm": "2026-09",
-   "checkedAt": "2026-12-11T03:02:35Z",
-   "status": "current"
+   "used": "2026-10",
+   "dosm": "2026-10",
+   "checkedAt": "2026-12-11T05:58:06Z",
+   "status": "pending"
   }
  },
  "watch": [
@@ -1041,6 +1043,46 @@
    "bm": "Semakan DOSM selesai: 0 data baharu, 0 gagal dicapai.",
    "en": "DOSM check finished: 0 new, 0 unreachable.",
    "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/48702733385"
+  },
+  {
+   "id": "8820e0bc6abd",
+   "at": "2026-12-11T05:58:06Z",
+   "type": "detected",
+   "level": "new",
+   "bm": "Data baharu dikesan: lfs_month (2026-09 → 2026-10). Pengesahan diperlukan.",
+   "en": "New data detected: lfs_month (2026-09 → 2026-10). Validation needed.",
+   "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/48724343036",
+   "dataset": "lfs_month",
+   "period": "2026-10"
+  },
+  {
+   "id": "f8172d0931ee",
+   "at": "2026-12-11T05:58:06Z",
+   "type": "validated",
+   "level": "ok",
+   "bm": "Pengesahan data: PASS.",
+   "en": "Data validation: PASS.",
+   "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/48724343036",
+   "status": "PASS"
+  },
+  {
+   "id": "5a940e656e23",
+   "at": "2026-12-11T05:58:06Z",
+   "type": "pr",
+   "level": "pending",
+   "bm": "Pull Request GitHub telah dijana dan menunggu kelulusan.",
+   "en": "GitHub pull request created and awaiting approval.",
+   "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/48724343036",
+   "url": "https://github.com/zamilisaac/sppe-intelligence/pull/20"
+  },
+  {
+   "id": "f2ccc1b6efe4",
+   "at": "2026-12-11T05:58:06Z",
+   "type": "check",
+   "level": "info",
+   "bm": "Semakan DOSM selesai: 1 data baharu, 0 gagal dicapai.",
+   "en": "DOSM check finished: 1 new, 0 unreachable.",
+   "run": "https://github.com/zamilisaac/sppe-intelligence/actions/runs/48724343036"
   }
  ]
 }
