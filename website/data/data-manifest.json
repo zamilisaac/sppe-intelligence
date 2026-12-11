@@ -8,7 +8,7 @@
     "productivity_state": "2025",
     "productivity_annual_p14": "2025",
     "lfs_qtr_state": "2026-07",
-    "lfs_month": "2026-09",
+    "lfs_month": "2026-10",
     "wages_state": "2025",
     "wages_sector": "2025",
     "wages_industry": "2025",
@@ -56,9 +56,9 @@
       "sha256": "b5c3f0e1d09e1ff423e5616d38df9d38eb15c3662fff0779bd1de3a0aedffaed"
     },
     "lfs_month": {
-      "latest": "2026-09",
-      "rows": 201,
-      "sha256": "bf281b1529cbbafd175e9bd7dd696fea67a215db10b70e53f8f169d3e8b0811f"
+      "latest": "2026-10",
+      "rows": 202,
+      "sha256": "bc19a299fc612e5da82d93690890321ebede63ab43bbddf92210778e44adb8d6"
     },
     "wages_state": {
       "latest": "2025",
@@ -127,8 +127,8 @@
     }
   },
   "packs": {
-    "k3-data": "0bf7ee4d756d",
-    "m6-data": "4121b39ffd16",
+    "k3-data": "42f5228518c6",
+    "m6-data": "b568ed1b2ee6",
     "snapshot.json": "2d3928898de6"
   },
   "stateProductivity": {
