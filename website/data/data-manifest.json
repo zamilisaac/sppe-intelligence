@@ -18,8 +18,8 @@
     "formal_wages_msic": "2026-06",
     "formal_wages_band": "2026-06",
     "lfs_state_sex": "2025",
-    "cpi_2d_state": "2026-10",
-    "cpi_2d_state_inflation": "2026-10",
+    "cpi_2d_state": "2026-11",
+    "cpi_2d_state_inflation": "2026-11",
     "hies_state": "2024",
     "hies_state_percentile": "2024",
     "state_productivity_workbook": "2025"
@@ -106,14 +106,14 @@
       "sha256": "9c83959fa3e087569f3fb297ee023ce579016f3d44fe6b11f4a050cb8a393aae"
     },
     "cpi_2d_state": {
-      "latest": "2026-10",
-      "rows": 45248,
-      "sha256": "a287bbe8fb03e5f23a5e9af5c73730cd8b8ba0900b660f7a9423f3129fa55c47"
+      "latest": "2026-11",
+      "rows": 45472,
+      "sha256": "c5c54c541b1291afece5e4054d04bbbda7a230a8db36b3f7935005ef70301ab9"
     },
     "cpi_2d_state_inflation": {
-      "latest": "2026-10",
-      "rows": 45024,
-      "sha256": "a7245b206de42c8ddb6a708971c4284e4bc581868e6200ed44de24e6e1629313"
+      "latest": "2026-11",
+      "rows": 45248,
+      "sha256": "ba3f753928922e68b4da8eb85eecfe4d9b20c0ecda49459061f4e0dd8632d76c"
     },
     "hies_state": {
       "latest": "2024",
@@ -127,8 +127,8 @@
     }
   },
   "packs": {
-    "k3-data": "42f5228518c6",
-    "m6-data": "b568ed1b2ee6",
+    "k3-data": "d0d3cbf52fe2",
+    "m6-data": "ff9c372494d7",
     "snapshot.json": "2d3928898de6"
   },
   "stateProductivity": {
